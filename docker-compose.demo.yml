@@ -1,0 +1,24 @@
+name: spend-it-right
+
+x-demo: &demo
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-spend}:${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}@postgres:5432/spend_it_right_demo
+  REDIS_URL: redis://redis:6379/14
+  AES_256_TOKEN_KEY: ${AES_256_TOKEN_KEY:?Missing AES_256_TOKEN_KEY}
+  GRAPH_BACKEND: postgres
+
+services:
+  backend:
+    environment: !override
+      <<: *demo
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Missing JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Missing JWT_REFRESH_SECRET}
+  workers:
+    environment: !override
+      <<: *demo
+  frontend:
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment: !override
+      API_PROXY_TARGET: http://backend:8000
+      VITE_DEMO_MODE: "true"
