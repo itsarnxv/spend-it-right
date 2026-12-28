@@ -1,0 +1,5 @@
+-r requirements.txt
+-r ../ml_engine/requirements.txt
+httpx2==2.0.0
+pytest==9.0.3
+ruff==0.15.12
