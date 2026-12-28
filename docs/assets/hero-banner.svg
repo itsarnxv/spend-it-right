@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Spend It Right.</title>
+  <desc id="desc">Influencer marketing intelligence with three ML agents, the OR-Tools planner, TrustGate passports and 25 screens across four roles.</desc>
+  <defs>
+    <pattern id="checker" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M0 0h13v13H0zM13 13h13v13H13z"/>
+    </pattern>
+    <path id="spark" d="M0 -24Q2 -2 24 0Q2 2 0 24Q-2 2 -24 0Q-2 -2 0 -24Z"/>
+    <g id="plate">
+      <rect x="5" y="6" width="264" height="90" fill="#000"/>
+      <rect width="264" height="90" stroke="#000" stroke-width="3.5"/>
+    </g>
+  </defs>
+  <rect x="14" y="14" width="1184" height="404" fill="#000"/>
+  <rect x="2" y="2" width="1184" height="404" fill="#FFFFFF" stroke="#000000" stroke-width="4"/>
+  <g transform="translate(43 33)">
+    <path d="M5 5h42v42H5z"/>
+    <path fill="#FFE14D" stroke="#000" stroke-width="3.5" d="M0 0h42v42H0z"/>
+    <path fill="none" stroke="#000" stroke-width="4.5" d="m7 23 7 7 19-21M9 15l5 5 9-10"/>
+  </g>
+  <text x="110" y="63" fill="#000" font-family="Consolas, 'Courier New', monospace" font-weight="bold" font-size="20" letter-spacing="2">INFLUENCER MARKETING INTELLIGENCE</text>
+  <path d="M588 54H912" stroke="#000" stroke-width="3"/>
+  <path d="M896 40l16 14-16 14" fill="none" stroke="#000" stroke-width="3"/>
+  <rect x="950" y="39" width="195" height="39" fill="url(#checker)"/>
+  <g transform="rotate(-2 908 184)">
+    <rect x="686" y="109" width="460" height="156"/>
+    <rect x="678" y="101" width="460" height="156" fill="#FFE14D" stroke="#000" stroke-width="4"/>
+  </g>
+  <g fill="#000" fill-rule="evenodd" transform="translate(42 126) scale(1.077)">
+    <path d="M77 30H55C54 21 48 17 38 17C29 17 23 21 23 27C23 43 78 34 78 69C78 90 62 102 39 102C16 102 0 90 0 68H22C23 79 30 84 40 84C50 84 56 80 56 73C56 56 1 66 1 30C1 11 16 -2 38 -2C60 -2 76 10 77 30Z"/>
+    <path transform="translate(87)" d="M0 0H40C85 0 85 66 40 66H22V100H0ZM22 19H39C57 19 57 47 39 47H22Z"/>
+    <path transform="translate(170)" d="M0 0H66V20H22V40H61V59H22V80H66V100H0Z"/>
+    <path transform="translate(246)" d="M0 0H21L58 60V0H80V100H59L22 40V100H0Z"/>
+    <path transform="translate(338)" d="M0 0H34C65 0 80 19 80 50S65 100 34 100H0ZM22 20H33C50 20 57 30 57 50S50 80 33 80H22Z"/>
+    <path transform="translate(458)" d="M0 0H22V100H0Z"/>
+    <path transform="translate(489)" d="M0 0H76V20H49V100H27V20H0Z"/>
+    <path transform="translate(605)" d="M0 0H40C61 0 74 12 74 33C74 47 68 57 56 62L78 100H53L34 66H22V100H0ZM22 19H39C57 19 57 47 39 47H22Z"/>
+    <path transform="translate(692)" d="M0 0H22V100H0Z"/>
+    <path transform="translate(724)" d="M85 32H62C60 23 53 18 44 18C29 18 22 30 22 50S29 82 44 82C56 82 63 75 64 63H43V45H86V55C86 85 70 102 44 102C16 102 0 82 0 50S17 -2 44 -2C67 -2 82 11 85 32Z"/>
+    <path transform="translate(820)" d="M0 0H22V39H56V0H78V100H56V60H22V100H0Z"/>
+    <path transform="translate(907)" d="M0 0H76V20H49V100H27V20H0Z"/>
+    <circle cx="997" cy="90" r="11"/>
+  </g>
+  <use href="#spark" transform="translate(686 110) scale(1.55)" fill="#FF85E4" stroke="#000" stroke-width="2.5"/>
+  <g transform="translate(42 283)">
+    <use href="#plate" fill="#8CEEFF"/>
+    <use href="#plate" x="278" fill="#B18CFE"/>
+    <use href="#plate" x="556" fill="#FF85E4"/>
+    <use href="#plate" x="834" fill="#FFE14D"/>
+    <g fill="#FFF" stroke="#000" stroke-width="3">
+      <circle cx="46" cy="45" r="28"/>
+      <circle cx="324" cy="45" r="28"/>
+      <circle cx="602" cy="45" r="28"/>
+      <circle cx="880" cy="45" r="28"/>
+    </g>
+    <g fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="miter">
+      <path d="M29 54l12-12 8 8 14-15M51 35h12v12"/>
+      <path d="M308 34h32M308 45h32M308 56h32"/>
+      <path fill="#FFF" d="M315 30h7v8h-7zM327 41h7v8h-7zM313 52h7v8h-7z"/>
+      <path d="M602 27l14 6v10q0 12-14 20-14-8-14-20V33zM595 44l5 5 10-11"/>
+      <path d="M866 31h10v10h-10zM884 31h10v10h-10zM866 49h10v10h-10zM884 49h10v10h-10z"/>
+    </g>
+    <g fill="#000" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" letter-spacing="-0.7">
+      <text x="89" y="42">3 ML AGENTS</text>
+      <text x="367" y="42">OR-TOOLS</text>
+      <text x="645" y="42">TRUSTGATE</text>
+      <text x="923" y="42">25 SCREENS</text>
+    </g>
+    <g fill="#000" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="bold" letter-spacing="0.6">
+      <text x="90" y="64">PREDICT + AUDIT</text>
+      <text x="368" y="64">ILP PLANNER</text>
+      <text x="646" y="64">PRODUCT PASSPORT</text>
+      <text x="924" y="64">4-ROLE RBAC</text>
+    </g>
+  </g>
+</svg>

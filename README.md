@@ -1,77 +1,494 @@
-# Spend It Right
+<a name="top"></a>
 
-[Final jury audit and five-minute walkthrough](docs/FINAL_JURY_AUDIT.md)
+<div align="center">
+  <img src="docs/assets/hero-banner.svg" alt="Spend It Right Banner" width="100%" />
+  <h1>Spend It Right</h1>
+  <p><em>Autonomous Influencer Marketing Intelligence, Predictive ML, Product Verification &amp; Mathematical Budget Optimization.</em></p>
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.11%2B-FFE14D?style=flat-square&amp;labelColor=151515" alt="Python 3.11+" />
+    <img src="https://img.shields.io/badge/FastAPI-8CEEFF?style=flat-square&amp;labelColor=151515" alt="FastAPI" />
+    <img src="https://img.shields.io/badge/React-18-B18CFE?style=flat-square&amp;labelColor=151515" alt="React 18" />
+    <img src="https://img.shields.io/badge/TypeScript-FF85E4?style=flat-square&amp;labelColor=151515" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Vite-FFE14D?style=flat-square&amp;labelColor=151515" alt="Vite" />
+    <img src="https://img.shields.io/badge/Tailwind%20CSS-8CEEFF?style=flat-square&amp;labelColor=151515" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-B18CFE?style=flat-square&amp;labelColor=151515" alt="PostgreSQL 16 + pgvector" />
+    <img src="https://img.shields.io/badge/Redis-7-FF85E4?style=flat-square&amp;labelColor=151515" alt="Redis 7" />
+    <img src="https://img.shields.io/badge/Neo4j-5-FFE14D?style=flat-square&amp;labelColor=151515" alt="Neo4j 5" />
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/CatBoost-8CEEFF?style=flat-square&amp;labelColor=151515" alt="CatBoost" />
+    <img src="https://img.shields.io/badge/Google%20OR--Tools-ILP-B18CFE?style=flat-square&amp;labelColor=151515" alt="Google OR-Tools ILP" />
+    <img src="https://img.shields.io/badge/statsmodels-Prophet%20optional-FF85E4?style=flat-square&amp;labelColor=151515" alt="statsmodels Prophet optional" />
+    <img src="https://img.shields.io/badge/Sentence--Transformers-FFE14D?style=flat-square&amp;labelColor=151515" alt="Sentence-Transformers" />
+    <img src="https://img.shields.io/badge/Groq-SSE%20Copilot-8CEEFF?style=flat-square&amp;labelColor=151515" alt="Groq SSE Copilot" />
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/25%20screens-4--role%20RBAC-B18CFE?style=flat-square&amp;labelColor=151515" alt="25 screens 4-role RBAC" />
+    <img src="https://img.shields.io/badge/pytest-161%20passed-FF85E4?style=flat-square&amp;labelColor=151515" alt="pytest 161 passed" />
+    <img src="https://img.shields.io/badge/Vitest-78%20passed-FFE14D?style=flat-square&amp;labelColor=151515" alt="Vitest 78 passed" />
+  </p>
+  <p>
+    <a href="#overview">Overview</a> •
+    <a href="#architecture">Architecture</a> •
+    <a href="#ml-and-math">ML &amp; Math</a> •
+    <a href="#ui-showcase">UI Showcase</a> •
+    <a href="#quickstart">Quickstart</a> •
+    <a href="#rbac-and-security">RBAC &amp; Security</a> •
+    <a href="#project-structure">Project Structure</a>
+  </p>
+</div>
 
-Sign in before opening agent data. API clients must send a bearer token, including for demo reports. Official benchmark reports require an admin account.
-AI-powered Influencer Marketing Intelligence Platform
+## Overview
 
-See the [demo walkthrough](docs/DEMO_RUNBOOK.md) for the isolated Gaming
-Headset campaign, [audit results](PROJECT_STATUS.md#prompt-16-verification)
-for benchmark metrics and limitations, and the [frontend guide](docs/FRONTEND.md)
-for role-specific access across all 25 screens.
+**A gaming headset campaign has ₹10,00,000 to spend. What changes if the budget drops to ₹6,00,000?** Spend It Right lets a brand review product evidence, see how much uncertainty surrounds each creator’s forecast, and recalculate a feasible plan before approving it. After publication, the team can compare actual results with the forecast and trace purchases to individual links or codes.
 
-## Local development
+The [Gaming Headset integration test](tests/backend/test_headset.py) runs that scenario end to end. The [demo runbook](docs/DEMO_RUNBOOK.md) explains how to present it.
 
-Install Docker Desktop with Linux containers and Python 3.11 or newer.
-From the repository root, run the following commands.
+| Traditional influencer search | Spend It Right |
+| --- | --- |
+| Sort by follower count | Predict next-post performance relative to the creator’s history and show a calibrated 80% interval. |
+| Take a claim or a sudden spike at face value | Inspect irregular history signals and review each product claim against the TrustGate evidence. |
+| Guess a budget or ask a language model to split it | Solve an integer program under hard constraints. See rejected alternatives and unspent funds. |
+| Report views as the outcome | Measure tracked purchases and revenue separately from estimates. Compare the chosen allocation with a feasible hindsight plan. |
 
-```sh
-python scripts/setup/init_env.py
-docker compose up --build -d --wait
-docker compose exec backend alembic -c backend/alembic.ini upgrade head
+### Platform capabilities
+
+| Workflow | What you can do |
+| --- | --- |
+| **Predict and allocate** | [Trend Scout](docs/TREND_SCOUT.md) ranks growing topics. [Influencer Intel](docs/INFLUENCER_INTEL.md) estimates a creator’s next result. [Campaign Auditor](docs/CAMPAIGN_AUDITOR.md) checks history, brief fit and exclusions. The [Spending Planner](docs/SPENDING_PLANNER.md) turns these signals into a reviewable allocation. |
+| **Review a product** | [TrustGate](docs/TRUSTGATE.md) tracks identity, documentation, claims, certification, review patterns, reputation and independent testing. An admin records the decision. The passport lists evidence and limitations for each check without a composite score. A creator can submit an unpaid Truth Review after receiving a sample. Paid deliverables stay separate. |
+| **Follow the market** | [Intelligence workers](docs/INTELLIGENCE.md) **observe → understand → remember → compare → learn → recommend**. Explore graph neighbors, inspect the evidence behind ripple chains and compare public ad activity. Public library records expose no private spend, impression or conversion figures. |
+| **Measure a campaign** | [Tracking and analytics](docs/CAMPAIGNS.md) connect UTM links and promo codes to direct events. Model-attributed impact remains separate and can be unavailable. Replay a creator exclusion, then explore Creator Time Machine, Campaign Autopsy, Audience Fatigue, Creator Collaboration Finder and Budget Regret. |
+| **Ask about the current page** | The [Copilot](backend/app/services/copilot_service.py) streams Groq replies over server-sent events (SSE). The server checks the viewer’s role and record access before preparing a page summary. The model can explain an existing forecast or plan. It cannot change a forecast, approve a product or spend money. Check generated explanations against the source panels. |
+
+## Architecture
+
+The browser talks to FastAPI. Scheduled jobs collect permitted observations. Offline model runs publish source-specific reports, and the planner consumes validated inputs. The [architecture decisions](docs/ARCHITECTURE_DECISIONS.md) and [API conventions](docs/API_CONVENTIONS.md) document the boundaries.
+
+```mermaid
+flowchart TB
+    CSV["Benchmark CSV"] --> Split["Validate and split by time"]
+    subgraph ML["Prediction and allocation"]
+        Split --> Trend["Agent 1<br/>Trend Scout"]
+        Split --> Intel["Agent 2<br/>Influencer Intel"]
+        Split --> Audit["Agent 3<br/>Campaign Auditor"]
+        Trend & Intel & Audit --> Plan["OR-Tools ILP planner"]
+        Plan --> WhatIf["Counterfactual engine"]
+    end
+    Social["Instagram / YouTube OAuth<br/>Public ad library"] --> Jobs["ARQ workers<br/>Redis Streams diagnostics"]
+    Jobs --> PG[("PostgreSQL 16<br/>+ pgvector")]
+    Jobs --> Graph[("Marketing Knowledge Graph<br/>Neo4j or PostgreSQL edges")]
+    Events["UTM redirects<br/>Promo webhooks"] --> API
+    PG <--> API
+    Graph --> API
+    Plan & WhatIf --> API
+    subgraph Service["FastAPI"]
+        API["API routes and services"] --- Auth["JWT + 2FA<br/>Four-role RBAC"]
+        API --- Vault["AES-256-GCM<br/>token vault"]
+        API --- Chat["Groq Copilot<br/>SSE stream"]
+    end
+    API <--> UI["React 18 · 25-screen Neo-Brutalist UI"]
 ```
 
-Open the [landing page](http://127.0.0.1:5173), the
-[status page](http://127.0.0.1:5173/status), the
-[health endpoint](http://127.0.0.1:8000/api/v1/health) or the
-[FastAPI docs](http://127.0.0.1:8000/docs). Use `docker compose logs -f` for logs
-and `docker compose down` to stop the stack while keeping its data.
-The optional graph service starts with `docker compose --profile graph up -d neo4j`.
+[ARQ](workers/main.py) schedules social sync every five minutes and the intelligence cycle every fifteen. Its startup check reads a diagnostic Redis stream. PostgreSQL is the default graph store. The optional Neo4j backend uses the same [repository interface](backend/app/graph/).
 
-PostgreSQL is available to host tools at `127.0.0.1:15432`. If you created
-your `.env` before the port change, update only the port in `DATABASE_URL`
-from 5433 to 15432. The setup script preserves existing settings.
+### Campaign approval path
 
-The API supports four roles. Use the [authentication guide](backend/README.md)
-for login, 2FA, session management, local tests and administrator provisioning.
-See the [frontend guide](docs/FRONTEND.md) for role selection, onboarding,
-optional Google sign-in and the role-specific overview. Screen permissions
-are maintained in the [RBAC matrix](docs/RBAC_MATRIX.md).
-See the [TrustGate guide](docs/TRUSTGATE.md) for evidence submission,
-administrator decisions, unpaid sample reviews and agency workflows.
+```mermaid
+flowchart LR
+    A{"Product approval<br/>current?"} -->|No| B["Hold promotion"]
+    A -->|Yes| C["Check consent<br/>and plan"]
+    C --> D{"Brand<br/>approves?"}
+    D -->|Revise| C
+    D -->|Yes| E["Lock snapshot"]
+    E --> F["Activate<br/>separately"]
+```
 
-For the Admin upload endpoint, competition CSV checks, demo generation and
-leakage-safe training inputs, see the [benchmark guide](docs/BENCHMARKS.md).
+A public product listing is distinct from a spending authorization. Campaign activation checks the product and the approved plan. A published deliverable also needs advertising disclosure verification.
 
-The [Trend Scout guide](docs/TREND_SCOUT.md) covers local forecasting, the
-five-date evaluation and the [top topics API](http://127.0.0.1:8000/api/v1/agents/trend-scout/trends/top).
-Build the offline snapshot first. A fresh checkout has no forecasts.
+## UI showcase
 
-Use the [Influencer Intel guide](docs/INFLUENCER_INTEL.md) to generate
-creator forecasts from the same CSV and frozen topics. Check
-[interval coverage](http://127.0.0.1:8000/api/v1/agents/influencer-intel/evaluation)
-for both available prediction contexts.
+Open any image at full size. These **1440 × 900** captures use the actual React screens. Trend Explorer reads the synthetic benchmark. The campaign, graph, passport and collection panels use the isolated Gaming Headset test fixture. Its document checks and tracking events are test records, with no real certification, connected account or advertiser spend.
 
-The [Campaign Auditor guide](docs/CAMPAIGN_AUDITOR.md) includes a sample
-brief, history evidence and the [alteration benchmark](http://127.0.0.1:8000/api/v1/agents/campaign-auditor/evaluation).
+<table align="center">
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshots/01-landing.png"><img src="docs/assets/screenshots/01-landing.png" width="100%" alt="Landing and SVG intro — The landing page after the SVG reveal." /></a>
+      <br /><strong>Landing and SVG intro</strong><br />The landing page after the SVG reveal.
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshots/02-trend-explorer.png"><img src="docs/assets/screenshots/02-trend-explorer.png" width="100%" alt="Trend Explorer — Weekly counts, four-week forecast and 80% band." /></a>
+      <br /><strong>Trend Explorer</strong><br />Weekly counts, four-week forecast and 80% band.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshots/03-spending-planner.png"><img src="docs/assets/screenshots/03-spending-planner.png" width="100%" alt="Spending Planner — Trace ₹6,00,000 across tiers, creators and reserve." /></a>
+      <br /><strong>Spending Planner</strong><br />Trace ₹6,00,000 across tiers, creators and reserve.
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshots/04-knowledge-graph.png"><img src="docs/assets/screenshots/04-knowledge-graph.png" width="100%" alt="Marketing Knowledge Graph — Explore a filtered network of posts and campaigns." /></a>
+      <br /><strong>Marketing Knowledge Graph</strong><br />Explore a filtered network of posts and campaigns.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshots/05-trustgate-passport.png"><img src="docs/assets/screenshots/05-trustgate-passport.png" width="100%" alt="Product Trust Passport — See which checks have evidence and which remain open." /></a>
+      <br /><strong>Product Trust Passport</strong><br />See which checks have evidence and which remain open.
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/assets/screenshots/06-intelligence-center.png"><img src="docs/assets/screenshots/06-intelligence-center.png" width="100%" alt="Intelligence Center — Inspect each stage and see why a source is restricted." /></a>
+      <br /><strong>Intelligence Center</strong><br />Inspect each stage and see why a source is restricted.
+    </td>
+  </tr>
+</table>
 
-After generating all three agent snapshots, follow the
-[Spending Planner guide](docs/SPENDING_PLANNER.md) to validate weights,
-compare budgets and review a recommendation before approval.
+[Replay the SVG intro locally](http://127.0.0.1:5173/?replayIntro=1) · [Frontend guide](docs/FRONTEND.md) · [Five-minute walkthrough](docs/FINAL_JURY_AUDIT.md)
 
-The [marketing intelligence guide](docs/INTELLIGENCE.md) covers the
-scheduled worker, public ad imports, campaign tracking, graph exploration
-and ripple evidence. The local graph uses PostgreSQL by default.
+## ML and math
 
-See [Social Connect](docs/SOCIAL_CONNECT.md) for OAuth registration,
-background sync, creator passports and organization-specific grants.
-Local development works without provider keys.
+### Time boundaries and reproducibility
 
-See [Campaign execution and attribution](docs/CAMPAIGNS.md) for campaign
-approval, deliverables, signed webhooks, analytics and counterfactuals.
-Live planning requires authorized inputs from a trusted model publisher.
+The [CSV validator](ml_engine/data/ingest.py) expects `creator_id`, `creator_name`, `date`, `caption`, `performance` and `followers`. After deduplication it requires **300 creators, 40 posts per creator, 12,000 unique posts and 12 calendar months** at minimum. It reports missing values, invalid metrics and short histories.
 
-For host development, tests, and project progress, see
-[PROJECT_STATUS.md](PROJECT_STATUS.md). See also the
-[architecture decisions](docs/ARCHITECTURE_DECISIONS.md) and
-[API conventions](docs/API_CONVENTIONS.md).
+The [partitioner](ml_engine/data/splits.py) uses the last publication in the entire dataset as `T`. Each forecast can use observations available before its origin. The final test window stays out of model fitting and weight selection.
+
+| Split | Publication time | Permitted use |
+| --- | --- | --- |
+| `TRAIN` | Before `T − 112 days` | Fit caption transforms, topic centroids and models. |
+| `TUNING` | From `T − 112 days` up to but excluding `T − 56 days` | Calibrate intervals and validate planner weights. |
+| `FINAL_TEST` | From `T − 56 days` through `T`, inclusive | Evaluate frozen models. `SplitGuard` rejects held-out rows in a fit context. |
+
+### Three agents
+
+1. **Trend Scout** embeds training captions with `all-MiniLM-L6-v2`, freezes 60 K-means centroids and labels them with class-based TF-IDF. Later captions use the frozen mapping. A topic needs at least 10 posts in the preceding eight weeks to rank. The forecast compares the next four weeks of post volume with the last four. A TF-IDF + SVD option supports lightweight runs.
+2. **Influencer Intel** builds point-in-time features from strictly earlier posts. Its reference is the median of the last ten results, or all prior results for a shorter history. Cold starts use an earlier training-tier median, then the earlier global training median, then zero. [CatBoost](ml_engine/agents/influencer_intel/model.py) fits the 0.10, 0.50 and 0.90 quantiles of this target. XGBoost is not included in this build.
+
+$$
+y = \log\left(\frac{\text{result}+1}{\text{usual\_result}+1}\right)
+$$
+
+Conformalized quantile regression (CQR) estimates an adjustment on `TUNING`. The implementation keeps the median between the adjusted bounds, transforms back to the original units and clips at zero. The nominal interval is **80%**. The audit requires overall empirical coverage strictly between **75% and 85%**. Individual creator intervals do not establish joint campaign coverage.
+
+3. **Campaign Auditor** combines rolling median and MAD residuals, Isolation Forest, local outlier detection, gaps in publishing and topic drift. It separately checks brief alignment and avoid-list conflicts. The [alteration benchmark](ml_engine/agents/campaign_auditor/benchmark.py) measures detection of deliberately edited histories. An irregular pattern alone cannot establish fraud.
+
+### Spending Planner
+
+The [OR-Tools CP-SAT solver](ml_engine/planner/optimizer.py) assigns binary `x[i,k]` to creator `i`’s first, second and third posts. The selection variable is `z[i] = x[i,1]`. Default marginal weights are `d = (1.00, 0.85, 0.70)`.
+
+$$
+\max_{x,z}\ \sum_i\sum_{k=1}^{3}
+x_{ik}\,d_k\left(E_i-\lambda\frac{H_i-L_i}{2}-\mu R_i+\gamma G_i\right)
+$$
+
+Here $E_i$ is the median prediction, multiplied by brief fit for `BRIEF_ALIGNED`. $H_i$ and $L_i$ are the prediction bounds, $R_i$ is trust risk and $G_i$ is eligible topic growth. [Weight selection](ml_engine/planner/tune_weights.py) uses only `TUNING`. The solver scales utility coefficients to integers and keeps all cost constraints in whole rupees.
+
+**[Pricing modes](ml_engine/planner/pricing.py)** · `COMPETITION_RATE_CARD` uses the table below. `MARKETPLACE_CUSTOM` requires an explicit positive whole-INR rate. Missing custom rates exclude the creator.
+
+| Followers | INR per post |
+| --- | ---: |
+| Below 10,000 | ₹5,000 |
+| 10,000–49,999 | ₹12,000 |
+| 50,000–2,49,999 | ₹40,000 |
+| 2,50,000–9,99,999 | ₹1,20,000 |
+| 10,00,000 and above | ₹3,00,000 |
+
+| Hard constraint | Rule |
+| --- | --- |
+| 1 · Post order | Buy at most three posts per creator, in order. |
+| 2 · Creator count | Select at least four distinct creators or the higher campaign minimum. |
+| 3 · Mega cap | At most two selected creators may have 10,00,000 or more followers. |
+| 4 · Per-creator spend | Spend at most ₹3,50,000 on any creator. |
+| 5 · Total spend | Stay within the budget. Unspent reserve is allowed. |
+
+All five constraints apply across tiers. Before solving, the planner excludes avoid-list conflicts, critical trust blocks, risk scores of 0.70 or higher, and prices above the creator cap. Four eligible ₹5,000 creators give a ₹20,000 floor. The actual minimum depends on the pool. `InfeasibleBudgetError` reports the shortfall or a lack of eligible creators.
+
+### Verified benchmarks
+
+> **Synthetic benchmark · `DEMO_SEED`** — 16,800 posts, 320 creators and 12,397 training captions. The [jury audit](docs/FINAL_JURY_AUDIT.md) records two identical MiniLM runs. These are offline results. The official competition CSV has not been evaluated.
+
+**Trend Scout** · Five weekly origins from 4 January through 1 February 2025 UTC. Random choice averages 100 seeds. Higher ranking scores and lower volume errors are better.
+
+| Model or baseline | Precision@10 | Recall@10 | NDCG@10 | 4-week MAE | MAPE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **ARIMA** | **0.6400** | **0.6400** | **0.7060** | **2.6325** | **16.75%** |
+| Damped Holt (ETS) | 0.5200 | 0.5200 | 0.6106 | 2.9083 | 18.40% |
+| Last month’s fastest growers | 0.0400 | 0.0400 | 0.0660 | 7.1437 | 43.12% |
+| Random choice | 0.1646 | 0.1646 | 0.1697 | 3.8400 | 23.33% |
+
+**Influencer Intel** · Empirical 80% interval coverage and held-out pinball loss in the dataset’s performance units.
+
+| Inputs | Tuning coverage | Final coverage | q10 loss | q50 loss | q90 loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| History only | 80.06% | 75.78% | 649.29 | 2,107.07 | 2,047.97 |
+| History and draft | 80.06% | 77.57% | 677.32 | 2,077.24 | 1,943.78 |
+
+**Campaign Auditor** · Comparison with the Largest Performance Jump baseline on the same histories.
+
+| Alteration | Auditor F1 | Jump F1 | Auditor ROC-AUC | Jump ROC-AUC |
+| --- | ---: | ---: | ---: | ---: |
+| **Mixed set** | **0.9479** | **0.6966** | **0.9808** | **0.6535** |
+| Multiply results by five for 14 days | 0.8901 | 0.8597 | 0.9424 | 0.7799 |
+| Delete a contiguous third of the timeline | 0.9746 | 0.3311 | 1.0000 | 0.4506 |
+| Swap the last five posts to an unrelated topic | 0.9746 | 0.7885 | 1.0000 | 0.7299 |
+
+**Planner** · [All five constraints passed in 20/20 budgets](tests/ml/test_planner.py) (100%, three fixed budgets and 17 seeded draws). The [full-agent replay](scripts/audit_demo.py) used the entire synthetic candidate pool.
+
+| Replay budget | Selected creators | Allocated | Reserve |
+| ---: | ---: | ---: | ---: |
+| ₹10,00,000 | 20 | ₹10,00,000 | ₹0 |
+| ₹6,00,000 | 15 | ₹6,00,000 | ₹0 |
+| ₹2,00,000 | 5 | ₹2,00,000 | ₹0 |
+
+The gallery’s smaller campaign is a separate eight-applicant test. At ₹6,00,000 it selected five creators and kept ₹69,000 in reserve. The test also checks that Creator D’s injected spike triggers exclusion.
+
+**Where the models struggled.** History-only coverage fell to **69.13%** for mid-tier creators on the final test. Nano-tier tuning coverage was **85.80%**. Spike recall was **84.38%** versus **98.96%** for Largest Jump. Across 27 weight triples and 1,681 tuning outcomes, the selected planner weights produced **0.7642 performance units per INR** and **69.32% mean relative regret**. Feasible allocations can still fall well short of hindsight. See the [recorded limitations](PROJECT_STATUS.md#fresh-minilm-and-or-tools-audit).
+
+## RBAC and security
+
+| Role | Primary workflow | Boundary |
+| --- | --- | --- |
+| **Brand** | Submit products, compare creators, approve plans and track results | Own campaigns and consented creator data |
+| **Influencer** | Connect accounts, manage consent, apply, review samples and deliver posts | Personal analytics, assigned work and own attribution |
+| **Agency / Campaign Partner** | Coordinate client campaigns, samples and creator shortlists | Active client relationships and explicit grants |
+| **Admin** | Review evidence, manage operations and validate official datasets | Internal provisioning, no public admin signup |
+
+<details>
+<summary><strong>All 25 screens, routes and permissions</strong></summary>
+
+The [RBAC matrix](docs/RBAC_MATRIX.md) is authoritative. The frontend hides denied routes and guards direct visits. The backend checks roles, object ownership, client relationships and current consent.
+
+| # | Screen | Route | BRAND | INFLUENCER | AGENCY | ADMIN | Scoping / Notes |
+|---|---|---|---|---|---|---|---|
+| 01 | Landing Page | `/` | Allow | Allow | Allow | Deny | Public entry page |
+| 02 | Registration & Login | `/login`, `/register` | Allow | Allow | Allow | Login Only | Public Admin registration strictly forbidden (403) |
+| 03 | Account Type Selection | `/onboarding/role` | Allow | Allow | Allow | Deny | Brand / Influencer / Agency only |
+| 04 | Profile Setup & Onboarding | `/onboarding/profile` | Allow | Allow | Allow | Allow | Role-specific onboarding form |
+| 05 | Main Overview Dashboard | `/dashboard` | Allow | Allow (Own) | Allow | Allow | Influencer sees personal metrics & opportunities only |
+| 06 | Intelligence Center | `/intelligence` | Allow | Allow | Allow | Allow | Autonomous sync status & data feed |
+| 07 | Trend Explorer | `/trends` | Allow | Allow | Allow | Allow | Trend Scout 4-week forecasts |
+| 08 | Advertisement Intelligence | `/ad-intelligence` | Allow | Deny | Allow | Allow | Public ad library only (no fabricated private spend) |
+| 09 | Marketing Knowledge Graph | `/knowledge-graph` | Allow | Deny | Allow | Allow | Interactive entity relationship graph |
+| 10 | Creator Discovery | `/creators` | Allow | Deny | Allow | Allow | Multi-facet creator search & filter |
+| 11 | Creator Profile | `/creators/:id` | Allow | Allow | Allow | Allow | Public profile & Creator Time Machine |
+| 12 | Connect Social Accounts | `/connect-accounts` | Allow | Allow | Allow | Deny | OAuth connection cards & revoke controls |
+| 13 | Creator Data Passport | `/creators/:id/passport` | Allow (Consented) | Allow (Own) | Allow (Consented) | Allow | Private analytics hidden without active creator consent |
+| 14 | Creator Marketplace | `/marketplace` | Deny | Allow | Allow | Allow | Lists TrustGate-verified product campaigns only |
+| 15 | Product Submission | `/products/submit` | Allow | Deny | Allow | Allow | Submit product specs, claims, docs & sample info |
+| 16 | Product Verification Center | `/trustgate/review` | Read-Only (Own) | Deny | Read-Only (Clients) | Full Review | ONLY Admin can approve/reject TrustGate checks |
+| 17 | Product Trust Passport | `/products/:id/trust-passport` | Allow | Allow | Allow | Allow | Itemized checks & limitations (no single composite score) |
+| 18 | Product & Creator Testing | `/product-testing` | Allow | Allow | Allow | Allow | Sample tracking & Creator Truth Reviews (non-paid) |
+| 19 | Campaign Studio | `/campaigns/new` | Allow | Deny | Allow | Allow | Requires TrustGate-verified product |
+| 20 | AI Matching & Spending Planner | `/campaigns/:id/planner` | Allow | Deny | Allow | Allow | OR-Tools ILP planner + mandatory human approval gate |
+| 21 | Campaign Execution & Monitoring | `/campaigns/:id/monitor` | Allow (Own) | Allow (Own) | Allow (Clients) | Allow | Influencer sees only their own deliverables/links |
+| 22 | Campaign Attribution & Final Report | `/campaigns/:id/report` | Allow (Own) | Allow (Own) | Allow (Clients) | Allow | Influencer sees only their own attribution metrics |
+| 23 | AI Command Center | `/ai-command-center` | Allow | Deny | Allow | Allow | 6-agent telemetry & benchmark evaluation reports |
+| 24 | Admin & Data Operations | `/admin/operations` | Deny | Deny | Deny | Allow | Strict Admin-only operational console |
+| 25 | Settings (12 Sections) | `/settings` | Allow (Brand) | Allow (Creator) | Allow (Agency) | Allow (Admin) | Role-adaptive sections (e.g., Team & Access for Brand/Agency only) |
+
+</details>
+
+### Governance boundaries
+
+- **Identity.** [Authentication](backend/README.md) uses Argon2id, short-lived JWTs, rotating refresh tokens, revocable sessions and optional TOTP. Public registration rejects `ADMIN`. Provision administrators through the internal CLI.
+- **Privacy.** [Social Connect](docs/SOCIAL_CONNECT.md) protects OAuth tokens with AES-256-GCM. Creators can grant and revoke analytics and audience access separately. A revoked grant removes the corresponding private fields from subsequent responses.
+- **Provenance.** `data_source_type` separates `DEMO_SEED`, `BENCHMARK_CSV` and `OAUTH_VERIFIED`. Agent reads require sign-in. Official benchmark access requires an admin. A fresh checkout has no model snapshots. Live matching requires consented applicants and a [trusted model publisher](docs/CAMPAIGNS.md).
+- **Human decisions.** The TrustGate assistant performs rule-based prechecks. Only an admin can record final decisions. Document checks cannot guarantee physical safety. Only the owning brand can approve and activate its campaign.
+- **Copilot.** When configured, a submitted question sends the conversation context and a server-selected page summary to Groq. Keep private information out of prompts. Model text is advisory and can be inaccurate.
+
+## Quickstart
+
+Run these commands in PowerShell from the repository root. Use **Python 3.11+**, **Docker Desktop** with Linux containers and Docker Compose v2. For frontend development use **Node.js 20.19+, 22.12+ or 24+** with npm. The [local setup notes](PROJECT_STATUS.md#local-setup) cover host configuration.
+
+### Option A · Docker Compose (recommended)
+
+The [setup script](scripts/setup/init_env.py) copies [.env.example](.env.example) into an ignored `.env`, replacing the database, JWT and encryption placeholders with fresh secrets. It preserves an existing file. Keep the original secrets when reusing existing volumes.
+
+```powershell
+python scripts/setup/init_env.py
+docker compose up -d --wait postgres redis
+docker compose build backend workers frontend
+docker compose run --rm --no-deps backend alembic -c backend/alembic.ini upgrade head
+docker compose up --build -d --wait
+docker compose exec backend alembic -c backend/alembic.ini check
+docker compose exec workers arq workers.main.WorkerSettings --check
+curl.exe -fsS http://127.0.0.1:5173/api/v1/health
+```
+
+| Open | What to check |
+| --- | --- |
+| [Landing page](http://127.0.0.1:5173/) · [Sign in](http://127.0.0.1:5173/login) | Use the same host throughout the session. |
+| [Status](http://127.0.0.1:5173/status) · [API health](http://127.0.0.1:8000/api/v1/health) | Confirm PostgreSQL and Redis respond. Host ports are 15432 and 6379. |
+| [FastAPI docs](http://127.0.0.1:8000/docs) | Inspect request schemas and authentication requirements. |
+
+A fresh clone has no model snapshots. Use the [benchmark steps](#rebuild-the-synthetic-benchmark) for demo forecasts. Use `docker compose logs -f` for diagnostics and `docker compose down` to stop containers while keeping volumes.
+
+<details>
+<summary><strong>Optional setup · admin, Copilot, social providers and Neo4j</strong></summary>
+
+- **Admin** · Run `docker compose exec backend python -m backend.scripts.create_admin` in a private terminal. See the [authentication guide](backend/README.md).
+- **Copilot** · Configure `GROQ_API_KEY` privately in the ignored `backend/.env`. The default `GROQ_MODEL` is `openai/gpt-oss-20b`. Recreate the API with `docker compose up -d --force-recreate backend`. Keep provider credentials out of browser code.
+- **OAuth** · Follow [Social Connect](docs/SOCIAL_CONNECT.md) for provider registration, callback URLs, scopes and feature flags. Core local setup works without provider keys.
+- **Graph** · Run `docker compose --profile graph up -d --wait neo4j`. To use it in the standard stack, set `GRAPH_BACKEND=neo4j` in the root `.env` and recreate the services with `docker compose up -d --force-recreate backend workers`. See [graph configuration](docs/INTELLIGENCE.md) and [Neo4j Browser](http://127.0.0.1:7474).
+
+</details>
+
+### Option B · Local development
+
+Use Docker for the databases and run the application on the host. The stop command frees the application ports and avoids running two sets of scheduled jobs. `npm ci` installs the versions pinned in [package-lock.json](frontend/package-lock.json).
+
+```powershell
+python scripts/setup/init_env.py
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r backend/requirements-dev.txt
+npm.cmd ci --prefix frontend
+docker compose stop frontend workers backend
+docker compose up -d --wait postgres redis
+alembic -c backend/alembic.ini upgrade head
+```
+
+Open three terminals in the repository root. Activate `.\.venv\Scripts\Activate.ps1` in both Python terminals.
+
+| Terminal | Command |
+| --- | --- |
+| API | `python -m uvicorn backend.app.main:app --reload` |
+| Worker | `arq workers.main.WorkerSettings` |
+| Web | `npm.cmd --prefix frontend run dev -- --host 127.0.0.1` |
+
+### Rehearse with four demo accounts
+
+Use the activated Python environment from Option B with PostgreSQL and Redis running. Stop any host API, worker and Vite processes first. The [seed script](backend/scripts/seed_demo_accounts.py) migrates a separate `spend_it_right_demo` database. The [demo overlay](docker-compose.demo.yml) switches the application to that database, Redis database 14 and PostgreSQL graph storage.
+
+> [!CAUTION]
+> Run the seed command in a private terminal before screen sharing. It displays the shared password, rotates it by default and revokes old demo sessions. Keep the password out of Git, screenshots and logs.
+
+```powershell
+python -m backend.scripts.seed_demo_accounts --show-password
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait
+```
+
+Sign in as Brand, Creator, Agency or Admin. Look for **Demo Seed**. The fixture includes a Gaming Headset campaign draft. Its sample product status provides no real verification or certification. For the complete planning and attribution scenario run the [headset test](tests/backend/test_headset.py).
+
+- **Restart** the seeded demo with `.\Start-Demo.cmd`.
+- **Reset and verify** all four logins with `python -m backend.scripts.seed_demo_accounts --verify --show-password` while the overlay is running. This changes the generated password again.
+- **Return** to the standard migrated database with `docker compose up -d --wait`.
+
+### Run the tests
+
+The badges report a local run with PostgreSQL, Redis and Neo4j enabled. Use the Option B environment in a separate terminal. Keep the API and Vite running on ports 8000 and 5173 for the two browser integration checks. Python integration tests create temporary databases and require local database creation privileges. Use local services only.
+
+```powershell
+docker compose up -d --wait postgres redis
+docker compose --profile graph up -d --wait neo4j
+$env:RUN_INTEGRATION = "1"
+$env:RUN_NEO4J = "1"
+python -m pytest -q --tb=short
+curl.exe -fsS http://127.0.0.1:5173/api/v1/health
+cd frontend
+npm.cmd run test
+npx.cmd --no-install tsc --noEmit
+npm.cmd run build
+cd ..
+```
+
+| Check | Recorded result |
+| --- | --- |
+| Python · backend, workers and ML | **161 passed**, zero skips |
+| Vitest · 15 files | **78 passed** |
+| TypeScript · Vite production build | **Both passed** |
+
+For just the campaign walkthrough, run `python -m pytest -v tests/backend/test_headset.py` with integration enabled. See [project status](PROJECT_STATUS.md) for verification history and the [CI workflow](.github/workflows/bootstrap.yml) for automated checks.
+
+### Rebuild the synthetic benchmark
+
+Start from the root with the Python environment active. The MiniLM path needs the transformer dependencies and access to the model on first use. The four commands share the same dataset and output root. They write local demo artifacts, so preserve any earlier run you need before rebuilding.
+
+```powershell
+python -m pip install -r ml_engine/requirements-transformers.txt
+python -m ml_engine.data.synthetic_benchmark
+python -m ml_engine.data.ingest validate --demo data/synthetic/demo_seed.csv
+python -m ml_engine.agents.trend_scout data/synthetic/demo_seed.csv --demo
+python -m ml_engine.agents.influencer_intel data/synthetic/demo_seed.csv --demo
+python -m ml_engine.agents.campaign_auditor data/synthetic/demo_seed.csv --demo
+python -m ml_engine.planner.tune_weights data/synthetic/demo_seed.csv --demo
+python -m scripts.audit_demo .
+```
+
+- For a lighter CPU run, skip the transformer installation and add `--tfidf` to the Trend Scout command. Treat the resulting numbers as a separate run.
+- For official data, follow the [benchmark guide](docs/BENCHMARKS.md). Validate with `python -m ml_engine.data.ingest validate data/raw/competition.csv`. Keep the official CSV outside Git and never apply `--demo` to it.
+- Sign in before reading [top trends](http://127.0.0.1:8000/api/v1/agents/trend-scout/trends/top), [interval coverage](http://127.0.0.1:8000/api/v1/agents/influencer-intel/evaluation) or [auditor results](http://127.0.0.1:8000/api/v1/agents/campaign-auditor/evaluation). For direct API calls send a bearer token. Official reports require an admin.
+
+## Project structure
+
+```text
+.
+|-- backend/
+|   |-- app/
+|   |   |-- api/           HTTP routes and request handling
+|   |   |-- core/          Settings, authentication and screen permissions
+|   |   |-- connectors/    Social provider adapters
+|   |   |-- graph/         PostgreSQL and Neo4j repositories
+|   |   `-- services/      Campaigns, TrustGate, analytics and Copilot
+|   |-- migrations/        Alembic revisions
+|   `-- scripts/           Admin and isolated demo provisioning
+|-- ml_engine/
+|   |-- data/              Validation, temporal splits and synthetic data
+|   |-- agents/            Trend Scout, Influencer Intel and Campaign Auditor
+|   |-- planner/           Pricing, optimization, tuning and explanations
+|   `-- counterfactual/    Alternate allocations and hindsight comparisons
+|-- workers/
+|   |-- main.py            ARQ settings and schedules
+|   `-- tasks/             Social sync and intelligence cycle
+|-- frontend/
+|   |-- src/               React application and design system
+|   `-- tests/             Vitest suites
+|-- docs/
+|   `-- assets/            Banner and screenshot gallery
+|-- scripts/               Environment setup and benchmark audit
+`-- tests/                 Backend integration and ML tests
+```
+
+### Tech stack
+
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Browser | React 18, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query | Role-aware screens, navigation and server state |
+| Visualizations | Recharts, D3 Sankey, Cytoscape.js | Forecast intervals, budget flows and graph exploration |
+| API | Python, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic | Validated requests, access checks and schema migrations |
+| Data and jobs | PostgreSQL 16, pgvector, Redis 7, ARQ, optional Neo4j 5 | Transactional state, scheduled work and relationships |
+| Modeling | Sentence-Transformers, scikit-learn, statsmodels, CatBoost | Topic discovery, forecasting, calibration and history checks |
+| Decisions | Google OR-Tools CP-SAT | Constrained plans and counterfactual allocations |
+| Assistant | Groq, server-sent events | Stream explanations of authorized page context |
+
+## Roadmap
+
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the implementation record, open issues and release checks.
+
+- [x] Build the four-role platform, temporal pipeline, three agents and constrained planner.
+- [x] Connect TrustGate, creator permissions, campaign tracking and counterfactual reports across 25 screens.
+- [x] Exercise the synthetic benchmark and isolated Gaming Headset workflow.
+- [ ] Evaluate the official competition CSV when supplied. Investigate subgroup coverage, spike recall and regret on new validation data.
+- [ ] Complete live Meta and YouTube OAuth review and validate the limited TikTok Display integration with approved credentials.
+- [ ] Validate trusted live model publication and signed merchant conversion delivery in staging.
+
+## Contributing
+
+Start with the [architecture decisions](docs/ARCHITECTURE_DECISIONS.md), [API conventions](docs/API_CONVENTIONS.md) and [frontend guide](docs/FRONTEND.md). Keep changes focused. Include regression tests and identify the data source behind any screenshots or evaluation claims. For permission changes, update the [matrix](docs/RBAC_MATRIX.md), regenerate the screen definitions with `python -m backend.app.core.screens` and test both direct URL access and backend ownership.
+
+```powershell
+ruff check .
+ruff format --check .
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run format:check
+```
+
+Run the [test suite](#run-the-tests) before submitting changes. Leave credentials, datasets, model binaries and build output outside Git.
+
+---
+
+<div align="center">
+  <strong>SPEND IT RIGHT.</strong><br />
+  <sub>License · No license file is included. Ask the repository owner for permission before redistribution.</sub>
+  <p><a href="#top">Back to Top ↑</a></p>
+</div>

@@ -1,5 +1,13 @@
 # Spend It Right · Project status
 
+## Flagship README and demo gallery
+
+- Published locally in the [README](README.md) a setup and evaluation runbook, two architecture diagrams, the full permission matrix, the planner objective and constraints, and a scorecard with limitations. Added a [1200 × 420 SVG banner](docs/assets/hero-banner.svg) and [six 1440 × 900 browser captures](docs/assets/screenshots/). No application behavior or permissions changed.
+- The gallery uses synthetic Trend Scout data and an isolated Gaming Headset test database. The campaign screenshots and the 320-creator benchmark represent different runs. No official competition results, private spend, merchant revenue or product certifications are claimed.
+- The full Python run passed 161 tests with PostgreSQL, Redis and Neo4j enabled and zero skips. All 78 Vitest tests passed across 15 files with integration enabled. TypeScript and the production build passed. The saved MiniLM and OR-Tools audit passed its gates without retraining. Subgroup coverage, spike recall and hindsight regret remain open concerns.
+- Documentation checks passed for 72 internal references, all 25 permission rows, two Mermaid diagrams in light and dark themes, seven math expressions, all seven local images and 17 Shields.io badges. Visual review and credential checks found no exposed passwords or API keys in the publication files.
+- No new application bug identified. The repository has no license file. Next steps are to review and publish the documentation, decide on licensing, and run a separate evaluation once the official dataset is available.
+
 ## Repository publication audit
 
 - Reviewed the initial commit and 520 project files before staging. Credential-pattern checks and comparison against local secret values found no live keys or database credentials. The root `.env.example` contains placeholders. Local environments, installed dependencies, generated datasets, model weights and builds stay outside Git.
