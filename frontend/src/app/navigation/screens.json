@@ -1,0 +1,158 @@
+[
+  {
+    "number": 1,
+    "name": "Landing Page",
+    "path": "/",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY"]
+  },
+  {
+    "number": 2,
+    "name": "Registration & Login",
+    "path": "/login",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 2,
+    "name": "Registration & Login",
+    "path": "/register",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY"]
+  },
+  {
+    "number": 3,
+    "name": "Account Type Selection",
+    "path": "/onboarding/role",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY"]
+  },
+  {
+    "number": 4,
+    "name": "Profile Setup & Onboarding",
+    "path": "/onboarding/profile",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 5,
+    "name": "Main Overview Dashboard",
+    "path": "/dashboard",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 6,
+    "name": "Intelligence Center",
+    "path": "/intelligence",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 7,
+    "name": "Trend Explorer",
+    "path": "/trends",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 8,
+    "name": "Advertisement Intelligence",
+    "path": "/ad-intelligence",
+    "roles": ["BRAND", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 9,
+    "name": "Marketing Knowledge Graph",
+    "path": "/knowledge-graph",
+    "roles": ["BRAND", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 10,
+    "name": "Creator Discovery",
+    "path": "/creators",
+    "roles": ["BRAND", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 11,
+    "name": "Creator Profile",
+    "path": "/creators/:id",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 12,
+    "name": "Connect Social Accounts",
+    "path": "/connect-accounts",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY"]
+  },
+  {
+    "number": 13,
+    "name": "Creator Data Passport",
+    "path": "/creators/:id/passport",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 14,
+    "name": "Creator Marketplace",
+    "path": "/marketplace",
+    "roles": ["INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 15,
+    "name": "Product Submission",
+    "path": "/products/submit",
+    "roles": ["BRAND", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 16,
+    "name": "Product Verification Center",
+    "path": "/trustgate/review",
+    "roles": ["BRAND", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 17,
+    "name": "Product Trust Passport",
+    "path": "/products/:id/trust-passport",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 18,
+    "name": "Product & Creator Testing",
+    "path": "/product-testing",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 19,
+    "name": "Campaign Studio",
+    "path": "/campaigns/new",
+    "roles": ["BRAND", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 20,
+    "name": "AI Matching & Spending Planner",
+    "path": "/campaigns/:id/planner",
+    "roles": ["BRAND", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 21,
+    "name": "Campaign Execution & Monitoring",
+    "path": "/campaigns/:id/monitor",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 22,
+    "name": "Campaign Attribution & Final Report",
+    "path": "/campaigns/:id/report",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 23,
+    "name": "AI Command Center",
+    "path": "/ai-command-center",
+    "roles": ["BRAND", "AGENCY", "ADMIN"]
+  },
+  {
+    "number": 24,
+    "name": "Admin & Data Operations",
+    "path": "/admin/operations",
+    "roles": ["ADMIN"]
+  },
+  {
+    "number": 25,
+    "name": "Settings (12 Sections)",
+    "path": "/settings",
+    "roles": ["BRAND", "INFLUENCER", "AGENCY", "ADMIN"]
+  }
+]

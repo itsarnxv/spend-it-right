@@ -1,0 +1,426 @@
+/* Each row sizes independently. A missing role-restricted sibling frees the entire row. */
+.bento-rows,
+.bento-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+  min-width: 0;
+}
+.bento-row > *,
+.bento-stack > * {
+  min-width: 0;
+}
+.bento-stack,
+.bento-stack > .panel11,
+.bento-row > .panel11 {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bento-stack {
+  gap: 20px;
+}
+.bento-stack > .panel11 {
+  flex: 1 1 auto;
+}
+.bento-row .panel11 > h2 {
+  margin: 0;
+}
+.bento-row .panel11 > :is(.text-link, a.btn):last-child {
+  margin-top: auto;
+  align-self: flex-start;
+  max-width: 100%;
+}
+.bento-row .panel11 > :is(.tag, .state14) {
+  align-self: flex-start;
+}
+.bento-list {
+  max-height: 300px;
+  overflow: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+  padding: 2px 6px 6px 2px;
+}
+.bento-list:empty {
+  display: none;
+}
+.bento-row :is(.empty, .quiet),
+.bento-list:has(> .quiet:only-child, > .empty:only-child) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 8px;
+}
+.intel12 > .bento-row + .bento-row {
+  margin-top: 20px;
+}
+.intel12 .cycle12,
+.network13 .hero13 {
+  margin-bottom: 20px;
+}
+.workspace :is(.tg14, .ops16, .metrics, .agents16) {
+  gap: 20px;
+}
+.source-list {
+  max-height: 440px;
+}
+.feed-list {
+  max-height: 176px;
+}
+.feed-list .post12 {
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.bento-list .record12 {
+  padding-block: 10px;
+}
+.bento-row .panel11 > .source-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: auto;
+}
+.trends12 .topic-list {
+  min-height: 0;
+}
+.trends12 .topic-list button b {
+  min-width: 0;
+}
+.related-list,
+.consent-fields,
+.spec-cells,
+.summary-strip,
+.sensitivity-grid,
+.topic-facts,
+.network13 .platform-cells,
+.submission-body {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.related-list {
+  gap: 0 24px;
+  max-height: 260px;
+}
+.related-list .record12 {
+  font-size: 12px;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.related-list :is(span, svg) {
+  flex-shrink: 0;
+}
+.related-list .quiet {
+  grid-column: 1/-1;
+}
+.brand-list {
+  max-height: 150px;
+  border-left: 3px solid #000;
+  padding: 10px;
+  background: #f4f4f5;
+}
+.topic-facts {
+  margin-top: auto;
+  gap: 4px;
+  font-size: 12px;
+}
+.topic-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.topic-facts dd {
+  font-weight: 700;
+}
+.network13 .platform-cells {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid black;
+  margin: 0 0 8px;
+}
+.platform-cells > div {
+  border: 1px solid black;
+  padding: 10px;
+}
+.platform-cells > :only-child,
+.spec-cells > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.platform-cells dd {
+  font-size: 15px;
+}
+.bento-row .panel11 > h3,
+.network13 .bento-row p {
+  margin: 0;
+}
+.consent-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.consent-fields > * {
+  min-width: 0;
+  width: 100%;
+}
+.consent-fields .find12 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 0;
+  border: none;
+}
+.consent-fields .find12 input {
+  width: 100%;
+  margin-top: 0;
+}
+@media (max-width: 480px) {
+  .settings16 .consent-fields .find12 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings16 .consent-fields .find12 svg {
+    display: none;
+  }
+  .settings16 .consent-fields .find12 input[type="search"] {
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+}
+.consent-list {
+  max-height: 145px;
+  padding-block: 0 5px;
+}
+.network13 .bento-row .quiet {
+  background: #f4f4f5;
+  align-self: stretch;
+}
+.network13 .bento-row .bento-list:has(> .quiet) {
+  padding: 0;
+}
+.tg14 .checks14 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  grid-auto-rows: 1fr;
+}
+.workspace .checks14 button,
+.workspace .steps14,
+.workspace .network12,
+.workspace .directory12,
+.ledger .limitations {
+  border: 2px solid #000;
+  box-shadow: var(--md);
+  border-radius: 0;
+}
+.workspace .tg14 .checks14 button {
+  padding: 10px;
+  font-size: 11px;
+}
+.checks14 .state14 {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.workspace .tg14 .assistant14 {
+  background: #f4f4f5;
+  justify-content: center;
+}
+.review-pair .bento-stack .panel11 > small {
+  margin-top: auto;
+}
+.assistant14 h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid black;
+  padding-bottom: 10px;
+}
+.review-pair > .panel11 > form,
+.studio-fields > .panel11 > fieldset,
+.sample-row .panel11 > .stack14 {
+  flex: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.review-pair fieldset {
+  max-height: 190px;
+  overflow: auto;
+}
+.submission-body {
+  align-content: start;
+  max-height: 390px;
+}
+.spec-cells .line-item {
+  border: 1px solid black;
+  padding: 8px;
+  flex-wrap: wrap;
+}
+.audit-entry {
+  display: grid;
+  flex: 1;
+  gap: 10px;
+}
+.audit-entry > div:empty {
+  display: none;
+}
+.tg14 .issue-bar {
+  margin: 0;
+  display: block;
+  flex: none;
+  padding: 12px 18px;
+}
+.sample-row .line-item {
+  padding: 10px 0;
+}
+.sample-row .line-item b {
+  text-align: right;
+  max-width: 58%;
+}
+.sample-row .note14 {
+  max-height: 160px;
+  overflow: auto;
+  margin: 0;
+}
+.dispatch-notes {
+  padding: 14px;
+  background: #f4f4f5;
+  border: 2px solid black;
+}
+.dispatch-notes ul {
+  list-style: square;
+  padding-left: 20px;
+  margin-top: 6px;
+}
+.dispatch-notes li + li {
+  margin-top: 6px;
+}
+.sample-row .panel11 > a.btn:last-child {
+  align-self: stretch;
+}
+.summary-strip {
+  align-items: center;
+  margin-bottom: 16px;
+}
+.summary-strip .note14 {
+  margin: 0;
+}
+.bento-list.deliverables {
+  max-height: 420px;
+}
+.workspace .scroll15:not(.flow15) {
+  max-height: 400px;
+}
+.workspace .agents16 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.agents16 article {
+  grid-template-rows: auto auto 1fr auto auto;
+}
+.agents16 details {
+  max-height: 175px;
+  overflow: auto;
+}
+.workspace :is(.cards12, .cards13, .integrations16, .sensitivity-grid, .sim15, .stats15) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 20px;
+}
+.workspace :is(.cards12, .cards13, .integrations16, .sensitivity-grid, .sim15, .stats15) > * {
+  flex: 1 1 300px;
+  min-width: 0;
+  max-width: 100%;
+}
+.workspace :is(.integrations16, .stats15) > div {
+  flex-basis: 170px;
+}
+.workspace .settings16 {
+  gap: 20px;
+}
+.ops16 .settings16 form {
+  max-width: none;
+}
+.workspace .diagram12 {
+  align-items: stretch;
+  gap: 20px;
+}
+.directory12 {
+  min-width: 0;
+  padding: 12px;
+}
+.directory12:only-child {
+  grid-column: 1/-1;
+}
+@media (min-width: 640px) {
+  .tg14 .checks14 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .spec-cells,
+  .related-list,
+  .workspace .agents16 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .audit-entry {
+    grid-template-columns: 1fr 1fr 1.5fr;
+  }
+}
+@media (min-width: 761px) {
+  .network12 + .directory12 {
+    display: flex;
+    flex-direction: column;
+  }
+  .network12 + .directory12 .nodes12 {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    max-height: none;
+  }
+}
+@media (min-width: 1024px) {
+  .bento-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .bento-row > * {
+    grid-column: span 6;
+  }
+  .bento-major > :first-child {
+    grid-column: span 7;
+  }
+  .bento-major > :last-child {
+    grid-column: span 5;
+  }
+  .bento-row > :only-child {
+    grid-column: 1/-1;
+  }
+  .trends12 > .topics12 {
+    grid-column: span 3;
+    display: flex;
+    flex-direction: column;
+  }
+  .trends12 > :last-child {
+    grid-column: span 9;
+  }
+  .trends12 .topic-list {
+    flex: 1 1 0;
+    height: 0;
+    max-height: none;
+  }
+  .tg14 .checks14 {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .summary-strip {
+    grid-template-columns: 1fr 1.5fr 1fr;
+  }
+}
+@media (min-width: 1280px) {
+  .workspace .agents16 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .workspace :is(.metrics, .settings16) {
+    gap: 12px;
+  }
+}

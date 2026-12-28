@@ -1,0 +1,293 @@
+.ops16,
+.ops16 .panel11,
+.ops16 form,
+.ops16 article,
+.agents16,
+.settings16,
+.integrations16,
+.pair16 {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ops16 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ops16 .panel11,
+.ops16 article {
+  align-self: start;
+  padding: 22px;
+}
+.ops16 .panel11 h2 {
+  margin: 0;
+}
+.ops16 article,
+.settings16 nav {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.ops16 article {
+  gap: 9px;
+  align-self: stretch;
+}
+.ops16 h2,
+.ops16 h3 {
+  font-weight: 780;
+  font-size: 17px;
+  letter-spacing: -0.35px;
+}
+.ops16 h3 {
+  font-size: 15px;
+  margin-top: 6px;
+}
+.ops16 small,
+.ops16 dt,
+.quiet16 {
+  color: var(--sub);
+  font-size: 13px;
+}
+.ops16 article small {
+  letter-spacing: 1px;
+  font-size: 11px;
+}
+.ops16 .banner16,
+.ops16 .row16,
+.ops16 .tabs16,
+.ops16 dl div,
+.integrations16 > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.row16 svg,
+.banner16 svg {
+  color: var(--navy);
+  flex-shrink: 0;
+}
+.ops16 article h2 {
+  flex: 1;
+}
+.ops16 .banner16,
+.error16,
+.success16,
+.quiet16 {
+  padding: 14px 18px;
+  background: var(--chalk);
+  color: #000;
+}
+.ops16 .banner16 {
+  flex-wrap: nowrap;
+  border: 1px solid #000;
+  font-weight: 700;
+}
+.ops16 .quiet16 {
+  background: var(--paper);
+  color: var(--sub);
+}
+.agents16 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+}
+.ops16 dl div,
+.integrations16 > div {
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ops16 dd {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 650;
+}
+.ops16 summary,
+.ops16 a {
+  cursor: pointer;
+  color: var(--navy);
+  font-weight: 700;
+}
+.ops16 details p {
+  font-size: 13px;
+  padding-top: 6px;
+  color: var(--sub);
+}
+.ops16 details form {
+  margin-top: 12px;
+}
+.ops16 button:not(.btn) {
+  padding: 8px 13px;
+  background: var(--chalk);
+  color: #000;
+  font-weight: 700;
+  width: fit-content;
+  max-width: 100%;
+}
+.ops16 button:not(.btn):enabled:hover {
+  background: var(--chalk);
+  color: #000;
+}
+.ops16 button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.ops16 .tabs16 button,
+.settings16 nav button {
+  background: transparent;
+  color: var(--sub);
+}
+.ops16 .tabs16 button[aria-pressed="true"],
+.settings16 nav button[aria-current] {
+  background: var(--navy);
+  color: white;
+}
+.ops16 .badge16 {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: var(--chalk);
+  color: var(--sub);
+  font-size: 11px;
+  letter-spacing: 0.25px;
+  font-weight: 750;
+}
+.ops16 .green,
+.ops16 .success16 {
+  background: var(--chalk);
+  color: #000;
+}
+.ops16 .red,
+.ops16 button.danger16,
+.error16 {
+  background: var(--chalk);
+  color: #000;
+}
+.ops16 .meter16 {
+  isolation: isolate;
+  display: block;
+  position: relative;
+  padding: 4px 8px;
+  text-align: right;
+  font-weight: 700;
+}
+.meter16 i {
+  position: absolute;
+  left: 0;
+  inset-block: 0;
+  background: var(--chalk);
+  z-index: -1;
+}
+.ops16 table {
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.ops16 th,
+.ops16 td {
+  padding: 11px;
+  border-bottom: 1px solid var(--line);
+  min-width: 94px;
+  max-width: 300px;
+}
+.ops16 th {
+  background: var(--chalk);
+  color: var(--sub);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  white-space: nowrap;
+}
+.ops16 .scroll15 {
+  min-width: 0;
+}
+.ops16 label {
+  display: block;
+  font-weight: 650;
+}
+.ops16 input:not([type="checkbox"]),
+.ops16 select,
+.ops16 textarea {
+  display: block;
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid #000;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 15px;
+  color: var(--text);
+}
+.ops16 input:not([type="checkbox"]),
+.ops16 textarea,
+.ops16 label select {
+  width: 100%;
+  margin-top: 5px;
+}
+.ops16 input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  margin-right: 6px;
+  accent-color: var(--navy);
+}
+.ops16 form {
+  max-width: 730px;
+}
+.ops16 .person16 td {
+  width: 50%;
+  min-width: 210px;
+}
+.ops16 .person16 form {
+  gap: 6px;
+}
+.integrations16,
+.pair16 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.settings16 {
+  grid-template-columns: clamp(160px, 26vw, 218px) minmax(0, 1fr);
+  align-items: start;
+}
+.settings16 nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 9px;
+  gap: 2px;
+}
+.ops16 .settings16 nav button {
+  width: 100%;
+  text-align: left;
+}
+@media (max-width: 900px) {
+  .ops16 article,
+  .ops16 .panel11 {
+    padding: 16px;
+  }
+  .ops16 .tabs16 {
+    gap: 3px;
+  }
+  .ops16 th,
+  .ops16 td {
+    padding: 9px;
+  }
+}
+@media (max-width: 560px) {
+  .settings16 {
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .workspace .ops16 .settings16 nav {
+    padding: 6px;
+    gap: 8px;
+  }
+  .workspace .ops16 .settings16 nav button:not(.btn) {
+    font-size: 11px;
+    letter-spacing: normal;
+    padding: 6px;
+    min-height: 44px;
+  }
+  .workspace .settings16 .panel11 {
+    padding: 10px;
+  }
+}

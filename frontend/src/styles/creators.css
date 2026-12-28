@@ -1,0 +1,316 @@
+.network13 {
+  font-variant-numeric: tabular-nums;
+}
+.network13 .btn {
+  font-size: 13px;
+  padding-inline: 14px;
+  min-height: 40px;
+  gap: 7px;
+}
+.network13 > .btn {
+  width: fit-content;
+  margin: 22px 0 0 auto;
+}
+.network13 p {
+  margin: 9px 0 14px;
+  color: var(--sub);
+  line-height: 1.7;
+}
+.network13 .record12 > :only-child {
+  margin-left: 0;
+}
+.network13 .overview-title p {
+  margin: 0;
+}
+.network13 h3 {
+  font-weight: 800;
+  margin: 20px 0 9px;
+  font-size: 14px;
+}
+.network13 dl {
+  display: grid;
+  grid-template-columns: minmax(102px, 40%) minmax(0, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.network13 dt {
+  color: var(--sub);
+  font-size: 12px;
+}
+.network13 dd {
+  font-weight: 750;
+}
+.network13 :is(button:disabled, .btn:disabled) {
+  cursor: not-allowed;
+  opacity: 0.54;
+  transform: none;
+}
+.network13 .clear12:hover,
+.network13 .danger13:hover,
+.network13 h2 a:hover {
+  text-decoration: underline;
+}
+.actions13,
+.identity13,
+.danger13,
+.locked13 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.identity13 {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 13px;
+}
+.identity13 > div {
+  min-width: 0;
+}
+.network13 .identity13 h2,
+.network13 .drawer13 h2 {
+  margin: 0;
+}
+.actions13 {
+  margin-top: 14px;
+}
+.spread12 > .actions13,
+.filter13 > .actions13 {
+  margin-top: 0;
+}
+.cards13,
+.facets13 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 306px), 1fr));
+  gap: 16px;
+}
+.cards13 > article,
+.connector13 {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+.connector13 > .btn,
+.connector13 > .clear12 {
+  margin-top: auto;
+}
+.connector13 .account13 {
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+}
+.connector13 p {
+  min-height: 44px;
+}
+.connector13 dl {
+  margin: 0 0 14px;
+}
+.connector13 li {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 5px;
+}
+.platform13,
+.avatar13,
+.image13 {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.platform13 {
+  height: 40px;
+  width: 40px;
+  background: var(--chalk);
+  color: white;
+  font-size: 19px;
+  font-weight: 850;
+  font-style: normal;
+}
+.platform13.INSTAGRAM {
+  background: var(--coral);
+}
+.platform13.FACEBOOK {
+  background: var(--cyan);
+}
+.platform13.YOUTUBE {
+  background: var(--coral);
+}
+.platform13.LINKEDIN {
+  background: var(--cyan);
+}
+.danger13 {
+  font-weight: 750;
+  color: #000;
+  min-height: 38px;
+  gap: 5px;
+}
+.filter13 .find12 {
+  flex: 1;
+  min-width: min(235px, 100%);
+  min-height: 43px;
+}
+.facets13 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+  margin: 18px 0 14px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.facets13 label {
+  font-weight: 750;
+  font-size: 12px;
+}
+.facets13 :is(input, select) {
+  display: block;
+  background: white;
+  border: 1px solid #000;
+  margin-top: 6px;
+  min-height: 40px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.results13 {
+  margin: 24px 0 15px;
+}
+.person13 dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  padding: 14px 0;
+  flex: 1;
+}
+.person13 dd {
+  font-size: 16px;
+}
+.avatar13 {
+  width: 52px;
+  height: 52px;
+  background: var(--chalk);
+  color: var(--navy);
+}
+.image13 {
+  width: 100%;
+  height: 150px;
+  background: var(--chalk);
+  color: #000;
+  align-content: center;
+  gap: 9px;
+  margin-bottom: 15px;
+  font-size: 12px;
+}
+.image13 img,
+.avatar13 img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.image13 img {
+  object-fit: contain;
+}
+.network13 .hero13 {
+  margin-bottom: 17px;
+  background: #fff;
+}
+.hero13 .stats12 {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.hero13 .stats12 strong {
+  font-size: 18px;
+}
+.hero13 .identity13 h2 {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+}
+.hero13 .avatar13 {
+  width: 68px;
+  height: 68px;
+}
+.history13 {
+  height: 244px;
+  width: 100%;
+  margin: 16px 0;
+}
+.history13 .recharts-bar-rectangle {
+  cursor: pointer;
+}
+.locked13 {
+  background: var(--paper);
+  border: 1px dashed #000;
+  padding: 18px;
+  flex-direction: column;
+  text-align: center;
+  margin-top: 12px;
+}
+.locked13 svg {
+  color: var(--navy);
+}
+.gauge13 {
+  height: 12px;
+  margin: 25px 9px 12px;
+  background: var(--chalk);
+  position: relative;
+}
+.gauge13 i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 21px;
+  width: 21px;
+  border: 4px solid white;
+  background: var(--chalk);
+}
+.workspace dialog.drawer13 {
+  width: 600px;
+}
+.network13 .drawer13 .table-wrap {
+  margin-top: 20px;
+}
+.drawer13 .spread12 {
+  margin-bottom: 18px;
+}
+.network13 .offer13 h2 {
+  margin: 13px 0 0;
+}
+.offer13 .text-link {
+  margin-top: auto;
+}
+.network13 .record12 button {
+  flex-shrink: 0;
+}
+@media (max-width: 1210px) {
+  .facets13 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .facets13 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filter13 .find12 {
+    min-width: 100%;
+  }
+  .facets13 :is(input, select),
+  .network13 .find12 input {
+    font-size: 16px;
+  }
+  .network13 .stats12 strong {
+    font-size: 15px;
+  }
+  .network13 .record12 {
+    flex-wrap: wrap;
+  }
+  .network13 .record12 > div {
+    max-width: 100%;
+  }
+  .network13 .overview-title .btn {
+    font-size: 13px;
+  }
+  .network13 .hero13 .stats12 {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}

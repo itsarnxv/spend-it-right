@@ -1,0 +1,250 @@
+.cp-trigger,
+.cp-window {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  color: #000;
+  border: 2px solid #000;
+  border-radius: 0;
+  background: white;
+  box-shadow: 4px 4px 0 black;
+  z-index: 40;
+}
+body:has(.cp-trigger, .cp-window) :is(.workspace .work-body > main, .ledger) {
+  padding-bottom: 96px;
+}
+.cp-trigger,
+.cp-title,
+.cp-meta,
+.cp-meta b,
+.cp-window button,
+.cp-window form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cp-trigger,
+.cp-window form button {
+  background: #ffe14d;
+  padding: 12px 16px;
+  font: 700 13px/1.3 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+}
+.cp-trigger i,
+.cp-meta i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #40ed83;
+  border: 1.5px solid black;
+}
+.cp-trigger,
+.cp-window form button,
+.cp-welcome button {
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.cp-trigger:hover,
+.cp-window form button:enabled:hover,
+.cp-welcome button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px #000;
+}
+.cp-trigger:active,
+.cp-window form button:enabled:active,
+.cp-welcome button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.cp-window {
+  width: 380px;
+  height: 520px;
+  max-height: calc(100dvh - 40px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border-width: 3px;
+  box-shadow: 6px 6px #000;
+  z-index: 50;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cp-window header {
+  padding: 10px 13px 12px;
+  background: #b18cfe;
+  border-bottom: 2px solid black;
+}
+.cp-title,
+.cp-meta,
+.cp-turn small {
+  font: 700 13px/1.35 var(--mono);
+  text-transform: uppercase;
+}
+.cp-title strong {
+  flex: 1;
+}
+.cp-title button {
+  padding: 6px;
+  border: 1px solid transparent;
+}
+.cp-title button:hover {
+  border-color: black;
+  background: white;
+}
+.cp-meta {
+  justify-content: space-between;
+  font-size: 10px;
+  margin-top: 6px;
+}
+.cp-meta span {
+  background: #000;
+  color: white;
+  padding: 4px 7px;
+}
+.cp-meta b {
+  flex: none;
+  gap: 5px;
+}
+.cp-feed {
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.cp-welcome h2 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.cp-welcome p {
+  margin: 6px 0 16px;
+  font-size: 13px;
+}
+.cp-welcome button {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 2px solid black;
+  box-shadow: 3px 3px 0 black;
+  background: white;
+  font-weight: 650;
+  font-size: 13px;
+  margin-bottom: 11px;
+}
+.cp-welcome button:hover {
+  background: #ffe14d;
+}
+.cp-window svg {
+  flex: none;
+}
+.cp-turn {
+  width: fit-content;
+  max-width: 92%;
+  margin-bottom: 12px;
+}
+.cp-turn small {
+  font-size: 10px;
+  display: block;
+  margin-bottom: 4px;
+}
+.cp-turn > div,
+.cp-feed [role="alert"] {
+  background: white;
+  border: 2px solid black;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+}
+.cp-turn code {
+  font: 700 13px var(--mono);
+  background: #f4f4f5;
+  padding: 0 3px;
+}
+.cp-bullet {
+  padding-left: 16px;
+  position: relative;
+}
+.cp-bullet:before {
+  content: "▪";
+  position: absolute;
+  left: 0;
+}
+.cp-user {
+  margin-left: auto;
+}
+.cp-user small {
+  text-align: right;
+}
+.cp-user > div {
+  background: #b18cfe;
+}
+.cp-feed [role="alert"] {
+  background: #ffe14d;
+}
+.cp-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: black;
+  vertical-align: middle;
+}
+.cp-window footer {
+  padding: 12px;
+  border-top: 2px solid black;
+  font-size: 11px;
+}
+.cp-window form {
+  align-items: stretch;
+  margin-bottom: 9px;
+}
+.cp-window textarea {
+  flex: 1;
+  min-width: 0;
+  border: 2px solid #000;
+  resize: none;
+  padding: 8px;
+  background: white;
+  line-height: 1.35;
+  font-size: 14px;
+}
+.cp-window form button {
+  padding: 8px 12px;
+  border: 2px solid black;
+  box-shadow: 3px 3px #000;
+}
+.cp-window form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.cp-window footer small {
+  font-size: 10px;
+}
+@media (max-width: 639px) {
+  .cp-window {
+    inset: auto 12px 12px;
+    width: auto;
+    height: 72vh;
+    height: 72dvh;
+    max-height: calc(100dvh - 24px);
+  }
+  .cp-title {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .cp-window textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cp-cursor {
+    animation: cp-blink 0.8s steps(2, end) infinite;
+  }
+}
+@keyframes cp-blink {
+  50% {
+    opacity: 0;
+  }
+}

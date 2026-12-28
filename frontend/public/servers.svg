@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 380 200" fill="none">
+  <defs>
+    <pattern id="grid" width="76" height="38" patternUnits="userSpaceOnUse">
+      <path d="M0 0 76 38M76 0 0 38" stroke="#9384ed" stroke-opacity=".3" stroke-width=".8"/>
+    </pattern>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white"/></linearGradient>
+    <mask id="fadeGrid"><rect width="380" height="200" fill="url(#fade)"/></mask>
+    <linearGradient id="body" x2="1" y2=".2">
+      <stop stop-color="#9582ff"/><stop offset=".47" stop-color="#7358fb"/>
+      <stop offset=".54" stop-color="#5739e5"/><stop offset="1" stop-color="#4224bc"/>
+    </linearGradient>
+    <linearGradient id="lid" x2=".8" y2=".9"><stop stop-color="#fff"/><stop offset="1" stop-color="#b6adff"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#604ac7" stop-opacity=".5"/><stop offset="1" stop-color="#7863ea" stop-opacity="0"/></radialGradient>
+    <g id="unit">
+      <path fill="url(#body)" d="M-70 0v16q0 5 6 8l55 27q9 4 18 0l55-27q6-3 6-8V0Z"/>
+      <path fill="url(#lid)" stroke="#fafaff" stroke-width="1.5" d="M-64-6l55-27q9-4 18 0l55 27q12 6 0 12L9 33q-9 4-18 0L-64 6Q-76 0-64-6Z"/>
+      <g transform="matrix(1 .49 0 1 -56 18)" fill="#ecfaff">
+        <circle r="2.5"/><circle cx="9" r="2.5"/><rect x="22" y="-1.5" width="22" height="3" rx="1.5" opacity=".5"/>
+      </g>
+      <path stroke="#a99aff" stroke-width="2" stroke-linecap="round" d="M41 24v6m5-8v6m5-9v6m5-9v6"/>
+    </g>
+    <g id="point"><circle r="7" fill="#d6cfff"/><circle r="4" fill="#8164ff" stroke="white" stroke-width="1.6"/></g>
+  </defs>
+  <g mask="url(#fadeGrid)">
+    <rect width="380" height="200" fill="url(#grid)"/>
+    <path d="M19 86l57 28h76l38 19m38-19L380 38M76 190l114-57m38-38 114 57h38M76 0l114 57" stroke="#9c8bf6" stroke-width="1.5"/>
+    <use xlink:href="#point" x="114" y="114"/><use xlink:href="#point" x="342" y="57"/>
+    <use xlink:href="#point" x="342" y="152"/><use xlink:href="#point" x="152" y="38"/>
+  </g>
+  <ellipse cx="227" cy="146" rx="104" ry="49" fill="url(#shadow)"/>
+  <use xlink:href="#unit" x="228" y="114"/>
+  <use xlink:href="#unit" x="228" y="85"/>
+  <use xlink:href="#unit" x="228" y="56"/>
+  <g transform="matrix(1 .49 -1 .49 228 56)" stroke="#7355eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-15 2l8 8L13-10M-14-8l5 5L0-12"/>
+  </g>
+</svg>

@@ -1,0 +1,801 @@
+/* Common controls, including native controls in existing data forms */
+:where(button, input, textarea, select, dialog, table) {
+  border-radius: 0;
+}
+:where(button, a, input, select, textarea) {
+  touch-action: manipulation;
+}
+:where(.workspace, .portal, .ledger) :is(h1, h2, h3) {
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+:where(.workspace, .portal, .ledger) h1 {
+  -webkit-text-stroke: 0.02em;
+}
+:where(.workspace, .ledger, .portal)
+  :is(
+    button,
+    th,
+    .role-stamp,
+    .tag,
+    .provenance,
+    .state12,
+    .state14,
+    .nb-badge,
+    .nav15 a,
+    .signout,
+    .kpi h3,
+    dt,
+    .tabs14 a
+  ),
+.workspace aside nav a,
+.workspace dialog nav a {
+  font: 700 12px/1.4 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+:is(.workspace, .ledger, .portal)
+  :is(
+    td,
+    dd,
+    time,
+    svg text,
+    .stats12 strong,
+    .kpi strong,
+    .values12 strong,
+    .stats15 dd,
+    .split15 strong,
+    .regret15 b,
+    input[type="number"]
+  ) {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.workspace :is(p, dd, button, strong, .btn),
+.ledger {
+  overflow-wrap: anywhere;
+}
+.workspace
+  :is(
+    form,
+    fieldset,
+    main,
+    article,
+    section,
+    nav,
+    .work-body,
+    .scroll15,
+    .table-wrap,
+    .panel11,
+    .kpi
+  ) {
+  min-width: 0;
+}
+:is(.portal, .workspace, .ledger)
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]),
+    select,
+    textarea
+  ),
+.workspace .ops16 input:not([type="checkbox"]) {
+  border: 2px solid black;
+  background: white;
+  color: black;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px 12px;
+  box-shadow: var(--sm);
+}
+body :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 1px;
+  box-shadow: var(--md) !important;
+}
+input::placeholder,
+textarea::placeholder {
+  color: black;
+  opacity: 0.65;
+}
+body :is(.workspace, .portal) input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  padding: 0;
+  border: 2px solid black;
+  background: white;
+  vertical-align: middle;
+  cursor: pointer;
+}
+input[type="checkbox"]:checked:before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--yellow)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m2 8 4 4 8-9' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E")
+    center/contain;
+}
+@media (forced-colors: active) {
+  body :is(.workspace, .portal) input[type="checkbox"] {
+    appearance: auto;
+  }
+  input[type="checkbox"]:checked:before {
+    display: none;
+  }
+}
+.workspace .camp15 .budget15 input[type="range"] {
+  appearance: none;
+  background: var(--lav);
+  height: 15px;
+  min-height: 0;
+  border: 2px solid black;
+  padding: 0;
+  cursor: ew-resize;
+  margin: 20px 0;
+  box-shadow: var(--sm);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 32px;
+  border: 2px solid black;
+  background: var(--yellow);
+  box-shadow: var(--sm);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 32px;
+  border: 2px solid black;
+  background: var(--yellow);
+  box-shadow: var(--sm);
+  border-radius: 0;
+}
+.workspace :is(.ops16, .tg14, .network13, .intel12) button:not(.btn) {
+  color: black;
+  font: 700 12px/1.35 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.workspace
+  :is(
+    .actions13,
+    .actions14,
+    .tabs14,
+    .tabs16,
+    .ops16,
+    .tools12,
+    .chart-controls,
+    .chips12,
+    .chips15,
+    .pages12,
+    .settings16 nav
+  )
+  button:not(.btn),
+.workspace .nav15 a,
+.ledger button {
+  border: 2px solid black;
+  padding: 8px 12px;
+  background: white;
+  box-shadow: var(--sm);
+  max-width: 100%;
+}
+.workspace
+  :is(.tabs14, .tabs16, .ops16, .chips12, .settings16 nav, .steps12)
+  button:is([aria-pressed="true"], [aria-current]),
+.workspace .nav15 a.active,
+.workspace .topic-list button[aria-pressed="true"] {
+  background: var(--yellow);
+  color: black;
+  border: 2px solid black;
+  box-shadow: var(--sm);
+}
+.workspace :is(.tabs14, .tabs16, .nav15) {
+  gap: 12px;
+  padding: 4px 6px 10px 2px;
+}
+.workspace :is(button, .btn):disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+.btn[data-color="lavender"] {
+  background: var(--lav);
+}
+.btn[data-color="white"] {
+  background: white;
+}
+.btn[data-color="black"] {
+  background: black;
+  color: white;
+}
+.btn[data-color="pink"] {
+  background: var(--pink);
+}
+.btn[data-color="yellow"] {
+  background: var(--yellow);
+}
+.btn[data-color="cyan"] {
+  background: var(--cyan);
+}
+.btn[data-color="danger"],
+.workspace .ops16 button.danger16,
+.workspace .danger13 {
+  background: var(--coral);
+  color: black;
+}
+.nb-card,
+.workspace
+  :is(
+    .panel11,
+    .kpi,
+    .ad12,
+    .person13,
+    .offer13,
+    .connector13,
+    .stats15 > div,
+    .sim15 article,
+    .split15 > div,
+    .agents16 article,
+    .post12,
+    .cycle12
+  ),
+.ledger :is(section, article) {
+  border: 2px solid black;
+  box-shadow: var(--md);
+  background: white;
+  color: black;
+}
+.nb-card[data-bar] > h2:first-child,
+.gate-title {
+  padding: 12px 16px;
+  background: black;
+  color: white;
+}
+:is(.nb-badge, .tag, .state12, .state14, .role-stamp, .provenance, .good15, .warn15, .growth12),
+.ledger .summary strong,
+.workspace .ops16 .badge16 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 8px;
+  font: 700 11px/1.35 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+  color: black;
+  background: var(--chalk);
+  border: 2px solid black;
+  box-shadow: var(--sm);
+}
+body
+  :is(
+    .state14.done,
+    .good15,
+    .state12:is(.ACTIVE, .COMPLETED, .OK, .SUCCESS, .SYNCED),
+    .nb-badge[data-tone="pass"],
+    .ops16 .success16,
+    .provenance.OAUTH_VERIFIED
+  ) {
+  background: var(--mint);
+  color: black;
+}
+body
+  :is(
+    .state14.pending,
+    .warn15,
+    .state12:is(.PARTIAL, .RATE_LIMITED),
+    .nb-badge[data-tone="pending"]
+  ) {
+  background: var(--yellow);
+}
+body
+  :is(
+    .state14.bad,
+    .state12:is(.FAILED, .RESTRICTED),
+    .nb-badge[data-tone="risk"],
+    .error16,
+    .error15
+  ) {
+  background: var(--coral);
+  color: black;
+}
+body :is(.nb-badge[data-tone="info"], .growth12, .provenance.BENCHMARK_CSV) {
+  background: var(--cyan);
+}
+.provenance.DEMO_SEED,
+.role-stamp {
+  background: var(--pink);
+}
+.workspace
+  :is(.notice12, .banner16, .note14, .disclosure12, .locked13, .error16, .success16, .error15) {
+  border: 2px solid black;
+  box-shadow: var(--sm);
+  color: black;
+}
+.workspace :is(.disclosure12, .banner16, .locked13) {
+  background: var(--yellow);
+}
+.workspace :is(.table-wrap, .scroll15) {
+  max-width: 100%;
+  overflow: auto;
+  padding-bottom: 4px;
+}
+.workspace table {
+  width: 100%;
+  border: 2px solid black;
+  border-collapse: collapse;
+  color: black;
+}
+.workspace table :is(td, th) {
+  padding: 12px;
+  border: 1px solid black;
+  text-align: left;
+  line-height: 1.55;
+}
+.workspace table th {
+  background: var(--yellow);
+  font: 700 12px/1.35 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: black;
+}
+.workspace table tbody tr:hover {
+  background: #fffbeb;
+}
+.workspace table td {
+  font-size: 13px;
+}
+.workspace table td :is(input, select) {
+  min-width: 9em;
+}
+.workspace dialog,
+.nb-modal,
+.workspace dialog.inspector12,
+.workspace dialog.lock15 {
+  border: 3px solid black;
+  box-shadow: var(--lg);
+  background: white;
+  color: black;
+}
+.workspace dialog.inspector12 {
+  box-shadow: -8px 0 0 black;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+/* Identity, navigation and summary widgets */
+.portal {
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle r='1' cx='10' cy='10' opacity='.18'/%3E%3C/svg%3E");
+}
+.portal .form-box {
+  border: 3px solid black;
+  box-shadow: var(--lg);
+}
+.role-box .role-card.chosen {
+  outline: 3px solid black;
+  outline-offset: 3px;
+  border-color: black;
+  box-shadow: var(--lg);
+}
+.workspace aside {
+  border-right: 3px solid black;
+}
+.side-brand {
+  padding-inline: 2px;
+  border-bottom: 2px solid black;
+}
+.workspace .brand {
+  font-size: 18px;
+}
+.role-stamp {
+  align-self: flex-start;
+  margin-left: 4px;
+}
+.workspace :is(aside, dialog) nav {
+  padding: 3px 7px 5px 2px;
+}
+.workspace :is(aside, dialog) nav a,
+.workspace .signout {
+  font-size: 11px;
+  gap: 9px;
+  border: 2px solid transparent;
+  padding: 10px 8px;
+  margin-bottom: 6px;
+}
+.workspace :is(aside, dialog) nav a svg {
+  flex-shrink: 0;
+}
+.workspace :is(aside, dialog) nav a:hover,
+.signout:hover {
+  background: var(--cyan);
+  border-color: black;
+}
+.workspace :is(aside, dialog) nav a.active {
+  background: var(--yellow);
+  border-color: black;
+  box-shadow: var(--sm);
+}
+.workspace .work-body > header {
+  border-bottom: 2px solid black;
+}
+.work-body > header strong {
+  font: 900 clamp(17px, 1.6vw, 26px)/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+}
+.initial,
+.avatar13 {
+  border-radius: 50%;
+  border: 3px solid black;
+  background: var(--lav);
+}
+.platform13 {
+  color: black;
+  border: 2px solid black;
+}
+.workspace .bars span {
+  background: black;
+  color: white;
+}
+.workspace .bars div {
+  background: var(--lav);
+  border: 2px solid black;
+}
+.workspace :is(.kpi, .stats15 > div, .agents16 article) {
+  position: relative;
+  padding-top: 25px;
+}
+.workspace :is(.kpi, .stats15 > div, .agents16 article)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--pink);
+}
+.workspace :is(.kpi, .stats15 > div, .agents16 article):nth-child(4n + 2)::before {
+  background: var(--cyan);
+}
+.workspace :is(.kpi, .stats15 > div, .agents16 article):nth-child(4n + 3)::before {
+  background: var(--yellow);
+}
+.workspace :is(.kpi, .stats15 > div, .agents16 article):nth-child(4n)::before {
+  background: var(--lav);
+}
+.workspace .kpi i {
+  display: grid;
+  place-items: center;
+  background: var(--yellow);
+  border: 2px solid black;
+  color: black;
+}
+.workspace .kpi strong {
+  font-size: clamp(21px, 2vw, 34px);
+  line-height: 1.2;
+}
+.workspace .kpi h3 {
+  font: 700 12px/1.4 var(--mono);
+  letter-spacing: 0.05em;
+}
+.workspace .panel11 h2 {
+  font-size: 20px;
+}
+.workspace .settings16 nav {
+  padding: 10px;
+  gap: 10px;
+  border: 2px solid black;
+  box-shadow: var(--md);
+}
+.workspace .settings16.danger-mode .panel11 {
+  border: 3px solid black;
+}
+.workspace .settings16.danger-mode .panel11 h2 {
+  background: var(--coral);
+  color: black;
+  border: 2px solid black;
+  padding: 14px;
+}
+
+/* Forecast, graph, verification ledger and campaign workbench */
+.forecast-interval .recharts-area-area {
+  fill: var(--cyan);
+  fill-opacity: 0.5;
+}
+.plot12 .tip12,
+.workspace .recharts-default-tooltip {
+  background: white !important;
+  color: black;
+  border: 2px solid black !important;
+  box-shadow: 4px 4px 0 black;
+  font: 700 12px/1.5 var(--mono);
+}
+.workspace .recharts-tooltip-item {
+  color: black !important;
+}
+.legend12 .future {
+  border-top: 3px dashed var(--lav);
+  background: transparent;
+}
+.legend12 .band {
+  background: var(--cyan);
+  border: 1px solid black;
+}
+.legend12 .prior {
+  border-color: var(--pink);
+}
+.legend12 .bar12 {
+  background: var(--lav);
+  border: 1px solid black;
+}
+.legend12 .bar12.past {
+  background: var(--cyan);
+}
+.workspace :is(.canvas12, .gauge13, .graph12, .kind12 i, .tile12, .meter16) {
+  border: 2px solid black;
+}
+.workspace .gauge13 {
+  background: var(--cyan);
+}
+.workspace .gauge13 i,
+.workspace .meter16 i {
+  background: var(--lav);
+}
+.ledger .summary {
+  background: var(--cyan);
+  border: 3px solid black;
+  box-shadow: var(--lg);
+}
+.ledger .summary strong {
+  background: white;
+}
+.ledger .limitations {
+  background: var(--yellow);
+  color: black;
+  border: 3px solid black;
+  box-shadow: var(--md);
+}
+.ledger details[open] {
+  border-left: 3px solid black;
+  background: var(--chalk);
+  padding: 12px;
+  line-height: 1.9;
+}
+.ledger :is(ul, li, article) {
+  border-color: black;
+}
+.camp15 .journey15 {
+  gap: 22px;
+  border: 0;
+  padding: 6px 0;
+  align-items: stretch;
+}
+.camp15 .journey15 li {
+  display: grid;
+  border: 2px solid black;
+  box-shadow: var(--sm);
+  background: var(--chalk);
+}
+.camp15 .journey15 li.past {
+  background: var(--mint);
+}
+.camp15 .journey15 li.blocked {
+  background: var(--coral);
+}
+.camp15 .journey15 li[aria-current] {
+  background: var(--yellow);
+}
+.workspace .camp15 .journey15 button:not(.btn) {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 3px;
+  font-size: 11px;
+}
+.camp15 .journey15 li span {
+  background: white;
+  border: 2px solid black;
+  color: black;
+}
+.camp15 .journey15 li:not(:last-child):after {
+  content: "→";
+  left: calc(100% + 2px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  width: 22px;
+  height: auto;
+  font: 900 20px/1 var(--display);
+  -webkit-text-stroke: 1px;
+}
+.journey15 button:is(:hover, [aria-expanded="true"]) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.stage-hint,
+.stage-blocker,
+.budget-change {
+  font-size: 13px;
+  padding: 12px 16px;
+  margin-top: 10px;
+  border: 2px solid black;
+  background: var(--cyan);
+}
+.workspace .camp15 .stage-blocker {
+  background: var(--yellow);
+}
+.budget-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  background: var(--chalk);
+  font-family: var(--mono);
+}
+.camp15 .drawer13 .record12 {
+  background: black;
+  color: white;
+  padding: 10px;
+  font: 700 13px/1.45 var(--mono);
+}
+.camp15 .regret15 {
+  position: relative;
+  border: 2px solid black;
+  background: var(--chalk);
+  width: 100%;
+  height: 58px;
+}
+.regret15 span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--pink);
+}
+.camp15 .regret15 b {
+  position: relative;
+  background: transparent;
+  height: auto;
+  width: auto;
+}
+@media (max-width: 760px) {
+  .workspace .work-body > header {
+    gap: 10px;
+  }
+  .workspace .provenance {
+    font-size: 10px;
+    padding: 5px;
+  }
+  .workspace .panel11 h2 {
+    font-size: 18px;
+  }
+  .camp15 .journey15 {
+    gap: 16px;
+  }
+  .camp15 .journey15 li:not(:last-child):after {
+    width: 16px;
+    font-size: 15px;
+  }
+  .workspace .camp15 .journey15 button:not(.btn) {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .workspace .metrics {
+    gap: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    .btn,
+    .role-card,
+    .site .integrations span,
+    .site .grid-three article,
+    .workspace :is(.tools12, .actions14, .tabs16, .tabs14, .settings16 nav, .chips12) button
+  ) {
+    transition:
+      translate 0.14s ease,
+      box-shadow 0.14s ease;
+  }
+  @media (hover: hover) {
+    :is(
+        .btn,
+        .role-card,
+        .site .integrations span,
+        .site .grid-three article,
+        .workspace :is(.tools12, .actions14, .tabs16, .tabs14, .settings16 nav, .chips12) button
+      ):hover:not(:disabled) {
+      translate: -2px -2px;
+      box-shadow: var(--lg);
+    }
+  }
+  body
+    :is(
+      .btn,
+      .role-card,
+      .site .integrations span,
+      .site .grid-three article,
+      .workspace :is(.tools12, .actions14, .tabs16, .tabs14, .settings16 nav, .chips12) button
+    ):active:not(:disabled) {
+    translate: 3px 3px;
+    box-shadow: none;
+  }
+}
+
+.workspace dialog.lock15 > div.stack14 {
+  border: 0;
+}
+.gate-title {
+  font: 700 14px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.portal .role-box h1 {
+  font-size: clamp(26px, 4vw, 52px);
+}
+.portal .role-card p {
+  font:
+    500 15px/1.5 "Inter Variable",
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.workspace .camp15 [role="alert"],
+.workspace .tg14 [role="alert"] {
+  border: 2px solid black;
+  background: var(--coral);
+}
+.workspace .tg14 [role="status"]:not(.loading11, .budget-change, .stage-blocker) {
+  border: 2px solid black;
+  background: var(--cyan);
+}
+.workspace .ops16 .nb-badge[data-tone="pass"] {
+  background: var(--mint);
+}
+.workspace .ops16 .nb-badge[data-tone="risk"] {
+  background: var(--coral);
+}
+.workspace .ops16 .nb-badge[data-tone="pending"] {
+  background: var(--yellow);
+}
+.workspace .split15 > div:first-child {
+  background: var(--mint);
+}
+.workspace .split15 > div + div {
+  background: var(--cyan);
+}
+.workspace .chart-controls .tools12 {
+  gap: 6px;
+  padding: 3px;
+}
+.workspace .recharts-cartesian-axis-tick-value {
+  fill: black;
+}
+.workspace .topic-list button {
+  border: 2px solid black;
+}
+.workspace .topic-list button:is(:focus-visible, :hover) {
+  background: var(--lav);
+}
+.workspace .provenance {
+  flex-shrink: 0;
+}
+.workspace .budget15 b,
+.workspace .budget15 output,
+.workspace .flow15 text,
+.workspace .record12 b,
+.workspace .line-item span:not(.tag) {
+  font-family: var(--mono);
+}
+@media (max-width: 420px) {
+  .workspace .camp15 .journey15 button:not(.btn) {
+    padding-inline: 1px;
+    letter-spacing: -0.02em;
+    font-size: 10px;
+  }
+  .workspace .kpi strong {
+    font-size: clamp(16px, 5vw, 21px);
+  }
+  .workspace .provenance {
+    flex-shrink: 1;
+  }
+}
