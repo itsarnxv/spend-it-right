@@ -51,7 +51,11 @@ export function SocialCards({
           ready = p.status === "READY";
         const all = accounts.filter((a) => a.platform === key),
           active = all.filter(
-            (a) => !a.revoked_at && a.sync_status !== "DISCONNECTED" && a.has_credentials !== false,
+            (a) =>
+              !a.revoked_at &&
+              a.sync_status !== "DISCONNECTED" &&
+              (a.has_credentials !== false ||
+                (import.meta.env.VITE_DEMO_MODE === "true" && a.scopes.includes("demo_only"))),
           );
         const Icon = icons[key];
         const last = all
@@ -69,7 +73,11 @@ export function SocialCards({
                 <h2>{platforms[key]}</h2>
               </div>
               <span className={"state12 " + (active.length ? "ACTIVE" : "")}>
-                {active.length ? "Connected" : "Disconnected"}
+                {active.some((a) => a.scopes.includes("demo_only"))
+                  ? "Demo sync"
+                  : active.length
+                    ? "Connected"
+                    : "Disconnected"}
               </span>
             </div>
             <p>{notes[key]}</p>
@@ -101,13 +109,15 @@ export function SocialCards({
                 <dl>
                   <dt>Authorization</dt>
                   <dd>
-                    {a.sync_status === "REAUTH_REQUIRED"
-                      ? "Reconnect required"
-                      : a.sync_status === "RESTRICTED"
-                        ? "Restricted"
-                        : ready
-                          ? "Access granted"
-                          : "Provider unavailable"}
+                    {a.scopes.includes("demo_only")
+                      ? "Simulated · no OAuth access"
+                      : a.sync_status === "REAUTH_REQUIRED"
+                        ? "Reconnect required"
+                        : a.sync_status === "RESTRICTED"
+                          ? "Restricted"
+                          : ready
+                            ? "Access granted"
+                            : "Provider unavailable"}
                   </dd>
                   <dt>Sync status</dt>
                   <dd>{pretty(a.sync_status)}</dd>
@@ -124,7 +134,12 @@ export function SocialCards({
                 </ul>
                 <div className="actions13">
                   <button
-                    disabled={busy || !ready || a.sync_status === "REAUTH_REQUIRED"}
+                    disabled={
+                      busy ||
+                      !ready ||
+                      a.scopes.includes("demo_only") ||
+                      a.sync_status === "REAUTH_REQUIRED"
+                    }
                     onClick={() => act(key, a.id, true)}
                     className="btn primary"
                   >

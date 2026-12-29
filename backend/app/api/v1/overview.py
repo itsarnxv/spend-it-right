@@ -17,7 +17,6 @@ from backend.app.models import (
     Post,
     Role,
     SocialAccount,
-    Source,
     User,
 )
 from backend.app.models.campaigns import Campaign
@@ -26,6 +25,7 @@ from backend.app.models.campaigns import CampaignDeliverable as D
 from backend.app.models.campaigns import ConversionEvent as Event
 from backend.app.models.campaigns import TrackingLink as Link
 from backend.app.models.trustgate import OpportunityDecline, Product
+from backend.app.services import showcase
 from backend.app.services.authentication.accounts import PROFILES
 from backend.app.services.campaigns import connected, grants
 from backend.app.services.creator_network import Search, directory, public_profile
@@ -107,7 +107,7 @@ async def profile(actor: Current, db: DB):
 
 @router.get("/creators", dependencies=[screen(10)])
 async def discover(db: DB, actor: Current, filters: Annotated[Search, Query()]):
-    return [dict(r) for r in (await db.execute(directory(actor.user, filters))).mappings()]
+    return [dict(r) for r in (await db.execute(directory(actor.user, filters, db=db))).mappings()]
 
 
 @router.get("/creators/{creator_id}", dependencies=[screen(11)])
@@ -125,7 +125,7 @@ async def personal(db, user, now):
             select(SocialAccount).where(
                 SocialAccount.creator_id == user.id,
                 SocialAccount.revoked_at.is_(None),
-                SocialAccount.access_token_encrypted.is_not(None),
+                showcase.credential(db),
             )
         )
     )
@@ -136,7 +136,7 @@ async def personal(db, user, now):
         .where(
             Post.creator_id == user.id,
             Post.social_account_id.in_(live),
-            Post.data_source_type == Source.OAUTH_VERIFIED,
+            Post.data_source_type == db.sync_session.post_source,
             Post.views.is_not(None),
             Post.published_at.between(
                 now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=29), now
@@ -188,7 +188,7 @@ async def business(db, user, now):
     accounts = select(SocialAccount.id).where(
         SocialAccount.revoked_at.is_(None),
         SocialAccount.connected_at.is_not(None),
-        SocialAccount.access_token_encrypted.is_not(None),
+        showcase.credential(db),
     )
     creators = select(A.creator_id).where(A.campaign_id.in_(ids)).distinct()
     if user.role == Role.ADMIN:

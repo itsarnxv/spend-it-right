@@ -25,6 +25,7 @@ from backend.app.models import (
     User,
 )
 from backend.app.models.intelligence import CampaignEvent
+from backend.app.services import showcase
 from ml_engine.agents.influencer_intel.schemas import Forecast
 
 LIVE = Path(__file__).resolve().parents[3] / "artifacts" / "influencer_intel" / "oauth_verified"
@@ -118,7 +119,7 @@ async def passport(db, creator_id, viewer):
         SocialAccount.follower_count,
         SocialAccount.scopes,
     ]
-    if Scope.AUDIENCE_DEMOGRAPHICS in scopes:
+    if Scope.AUDIENCE_DEMOGRAPHICS in scopes or (demo and Scope.PRIVATE_ANALYTICS in scopes):
         account_fields.append(SocialAccount.audience_json)
     accounts = list(
         await db.scalars(
@@ -128,7 +129,7 @@ async def passport(db, creator_id, viewer):
                 SocialAccount.creator_id == creator_id,
                 SocialAccount.revoked_at.is_(None),
                 SocialAccount.connected_at.is_not(None),
-                SocialAccount.access_token_encrypted.is_not(None),
+                showcase.credential(db),
                 SocialAccount.sync_status.in_(["CONNECTED", "SYNCED", "RATE_LIMITED", "FAILED"]),
             )
             .order_by(SocialAccount.platform, SocialAccount.id)
@@ -171,7 +172,9 @@ async def passport(db, creator_id, viewer):
             .where(
                 Post.creator_id == creator_id,
                 Post.data_source_type == source,
-                Post.social_account_id.is_(None) if demo else Post.social_account_id.in_(active),
+                (Post.social_account_id.is_(None) | Post.social_account_id.in_(active))
+                if demo
+                else Post.social_account_id.in_(active),
                 Post.published_at <= now,
             )
             .order_by(Post.published_at, Post.id)
@@ -195,7 +198,7 @@ async def passport(db, creator_id, viewer):
         .where(
             Post.creator_id == creator_id,
             Post.social_account_id.in_(active),
-            Post.data_source_type == Source.OAUTH_VERIFIED,
+            Post.data_source_type == source,
             CampaignEvent.occurred_at <= now,
         )
     ):
@@ -271,7 +274,20 @@ async def passport(db, creator_id, viewer):
             if (samples := [p for p in v if p.social_account_id in permitted])
         ]
         result["influencer_intel"] = (
-            None
+            next(
+                (
+                    {
+                        **a.audience_json["showcase"]["forecast"],
+                        "target_coverage": 0.8,
+                        "metric": "views",
+                        "data_source_type": source,
+                        "as_of": a.audience_json["showcase"]["as_of"],
+                    }
+                    for a in eligible
+                    if a.platform == Platform.YOUTUBE and (a.audience_json or {}).get("showcase")
+                ),
+                None,
+            )
             if demo
             else await run_in_threadpool(read_forecast, creator_id, eligible, latest, now)
         )

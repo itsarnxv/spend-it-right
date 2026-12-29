@@ -1,7 +1,7 @@
 import { Modal, Slider } from "../../components/ui/Primitives";
 import { readableMessage } from "../../services/format";
 import { useState, useRef, type FormEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { LockKeyhole, RefreshCw, Play, Scale } from "lucide-react";
 import { api, useAuth } from "../../services/session";
@@ -252,7 +252,20 @@ function Workspace({
   const recalc = useMutation({
     mutationFn: async (n: number) => (await preview(base, [n]))[0] as Decision,
   });
-  const plan = draft ? recalc.data : frozen.isError ? undefined : frozen.data;
+  const rehearsal = import.meta.env.VITE_DEMO_MODE === "true" && c.brief?.startsWith("DEMO_SEED");
+  const initial = useQuery({
+    queryKey: ["showcase-preview", base, c.budget_inr, role],
+    enabled: !!rehearsal && draft && budget === String(c.budget_inr),
+    gcTime: 0,
+    retry: false,
+    queryFn: async () => (await preview(base, [c.budget_inr]))[0] as Decision,
+  });
+  const plan = draft
+    ? (recalc.data ??
+      (rehearsal && !recalc.isError && budget === String(c.budget_inr) ? initial.data : undefined))
+    : frozen.isError
+      ? undefined
+      : frozen.data;
   const pending = draft || ["PLANNED", "PENDING_APPROVAL"].includes(c.status);
   function edit(value: string) {
     if (recalc.data) remember(recalc.data);
@@ -340,12 +353,20 @@ function Workspace({
             )}
           </div>
         )}
-        <ErrorBox error={recalc.error || frozen.error} />
+        <ErrorBox error={recalc.error || frozen.error || initial.error} />
+        {rehearsal && (
+          <p className="note14">
+            {c.approved_at
+              ? "Rehearsal complete. The plan is locked."
+              : "Demo Seed · Approval ends this rehearsal."}{" "}
+            No live spend or activation.
+          </p>
+        )}
         {!draft && frozen.isLoading && <Loading />}
         {!plan && draft && !recalc.isError && (
           <p className="note14">
-            Recalculate to match consented applicants using live agent evidence. You can adjust the
-            budget until you save the allocation.
+            Recalculate to match consented applicants. You can adjust the budget until you save the
+            allocation.
           </p>
         )}
       </Panel>
@@ -358,7 +379,7 @@ function Workspace({
           Only the owning brand can save, approve and activate the spending plan.
         </p>
       )}
-      {role === "BRAND" && (pending || c.status === "APPROVED") && (
+      {!rehearsal && role === "BRAND" && (pending || c.status === "APPROVED") && (
         <Launch base={base} c={c} reload={reload} />
       )}
       {c.activated_at && (

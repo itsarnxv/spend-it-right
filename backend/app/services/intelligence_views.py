@@ -14,7 +14,7 @@ from backend.app.services.campaigns import grants
 from backend.app.services.workspace_scope import campaign_scope
 
 
-def active_public_posts():
+def active_public_posts(db):
     # Match the cycle's legacy account handling for posts imported before Social Connect.
     account = exists().where(
         Account.creator_id == Post.creator_id,
@@ -33,7 +33,7 @@ def active_public_posts():
         .where(
             User.is_active,
             CreatorProfile.visibility == "PUBLIC",
-            Post.data_source_type == Source.OAUTH_VERIFIED,
+            Post.data_source_type == db.sync_session.post_source,
             Post.published_at <= datetime.now(UTC),
             account,
         )
@@ -62,7 +62,7 @@ async def collection(db, user):
         .where(Account.revoked_at.is_(None))
         .order_by(Account.last_synced_at.desc().nullslast(), Account.id)
     )
-    posts = active_public_posts()
+    posts = active_public_posts(db)
     if user.role == Role.INFLUENCER:
         accounts = accounts.where(Account.creator_id == user.id)
         # The owner's private profile is also eligible for their own feed.
@@ -73,7 +73,7 @@ async def collection(db, user):
                 Post.creator_id == user.id,
                 Account.creator_id == user.id,
                 Account.revoked_at.is_(None),
-                Post.data_source_type == Source.OAUTH_VERIFIED,
+                Post.data_source_type == db.sync_session.post_source,
                 Post.published_at <= datetime.now(UTC),
             )
         )
@@ -95,8 +95,13 @@ async def collection(db, user):
         .order_by(Post.published_at.desc(), Post.id)
         .limit(12)
     )
+    items = [dict(r) for r in (await db.execute(posts)).mappings()]
+    if db.sync_session.post_source == Source.DEMO_SEED:
+        from backend.app.services.showcase import public_posts
+
+        items = await public_posts(db) + items
     return dict(
-        posts=[dict(r) for r in (await db.execute(posts)).mappings()],
+        posts=items,
         accounts=[dict(r) for r in (await db.execute(accounts.limit(50))).mappings()],
     )
 
@@ -115,7 +120,7 @@ def ids(view, kind):
 async def graph_view(db, user, view, limit, root):
     """Recheck current post visibility and active client relationships at read time."""
     admin = user.role == Role.ADMIN
-    public = active_public_posts()
+    public = active_public_posts(db)
     post_ids = ids(view, "Content")
     creator_ids = ids(view, "Creator")
     live = set()

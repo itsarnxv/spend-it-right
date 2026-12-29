@@ -13,6 +13,7 @@ from backend.app.models import ConsentPermission, Platform, Post, Role, Scope, S
 from backend.app.models import CreatorProfile as C
 from backend.app.models import SocialAccount as A
 from backend.app.models.intelligence import CampaignEvent
+from backend.app.services import showcase
 from ml_engine.counterfactual.engine import timeline
 
 
@@ -37,21 +38,22 @@ class Search(BaseModel):
     offset: int = Field(default=0, ge=0, le=10**7)
 
 
-def connected():
+def connected(db):
     return and_(
         A.revoked_at.is_(None),
         A.connected_at.is_not(None),
-        A.access_token_encrypted.is_not(None),
+        showcase.credential(db, A),
         A.sync_status.in_(["CONNECTED", "SYNCED", "RATE_LIMITED", "FAILED"]),
     )
 
 
-def post_join():
+def post_join(db):
     return and_(
         Post.social_account_id == A.id,
         Post.creator_id == A.creator_id,
         Post.platform == A.platform,
-        Post.data_source_type == Source.OAUTH_VERIFIED,
+        Post.data_source_type
+        == (db.sync_session.post_source if db is not None else Source.OAUTH_VERIFIED),
         Post.published_at <= func.now(),
         A.last_synced_at >= A.connected_at,
     )
@@ -71,7 +73,7 @@ def permission(viewer, scope=None):
     )
 
 
-def directory(viewer, filters, creator_id=None):
+def directory(viewer, filters, creator_id=None, db=None):
     # Public video counts only. Engagement is separately gated for discovery.
     f = filters
     account = select(
@@ -79,7 +81,7 @@ def directory(viewer, filters, creator_id=None):
         func.max(A.follower_count).label("followers"),
         func.min(A.display_name).label("handle"),
         func.array_agg(A.platform.distinct()).label("platforms"),
-    ).where(connected())
+    ).where(connected(db))
     if f.platform:
         account = account.where(A.platform == f.platform)
     accounts = account.group_by(A.creator_id).subquery()
@@ -95,8 +97,8 @@ def directory(viewer, filters, creator_id=None):
             .over(partition_by=A.creator_id, order_by=[Post.published_at.desc(), Post.id])
             .label("rank"),
         )
-        .join_from(A, Post, post_join())
-        .where(connected(), Post.platform == Platform.YOUTUBE, Post.views.is_not(None))
+        .join_from(A, Post, post_join(db))
+        .where(connected(db), Post.platform == Platform.YOUTUBE, Post.views.is_not(None))
     )
     if f.platform:
         observations = observations.where(A.platform == f.platform)
@@ -242,12 +244,12 @@ def directory(viewer, filters, creator_id=None):
 
 
 async def public_profile(db, creator_id, viewer):
-    profile = (await db.execute(directory(viewer, Search(), creator_id))).mappings().first()
+    profile = (await db.execute(directory(viewer, Search(), creator_id, db))).mappings().first()
     if not profile:
         raise HTTPException(403, "Profile unavailable")
     accounts = await db.execute(
         select(A.id, A.platform, A.display_name, A.follower_count, A.last_synced_at)
-        .where(A.creator_id == creator_id, connected())
+        .where(A.creator_id == creator_id, connected(db))
         .order_by(A.platform, A.id)
     )
     posts = list(
@@ -261,8 +263,8 @@ async def public_profile(db, creator_id, viewer):
                 case((Post.platform == Platform.YOUTUBE, Post.views)).label("views"),
             )
             .select_from(A)
-            .join(Post, post_join())
-            .where(A.creator_id == creator_id, connected())
+            .join(Post, post_join(db))
+            .where(A.creator_id == creator_id, connected(db))
             .order_by(Post.published_at, Post.id)
         )
     )
@@ -286,9 +288,11 @@ async def public_profile(db, creator_id, viewer):
     for payload, published in await db.execute(
         select(CampaignEvent.payload, Post.published_at)
         .join(Post, Post.id == CampaignEvent.post_id)
-        .join(A, post_join())
+        .join(A, post_join(db))
         .where(
-            connected(), A.creator_id == creator_id, CampaignEvent.occurred_at <= datetime.now(UTC)
+            connected(db),
+            A.creator_id == creator_id,
+            CampaignEvent.occurred_at <= datetime.now(UTC),
         )
     ):
         if payload.get("original") and payload.get("brand_id") and payload.get("campaign_id"):

@@ -1,3 +1,4 @@
+import DemoProduct from "./components/DemoProduct";
 import { pretty, formatDate as date } from "./services/format";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
@@ -140,6 +141,7 @@ export function TrustPassport() {
               Product Trust Passport
             </p>
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">{p.name}</h1>
+            <DemoProduct name={p.name} />
             <p className="mt-1 text-black">{p.category}</p>
             <div className="mt-6 flex flex-wrap items-center gap-5 text-sm">
               <strong className="bg-white px-4 py-2">{pretty(p.status)}</strong>

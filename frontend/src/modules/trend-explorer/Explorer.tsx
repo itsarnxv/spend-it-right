@@ -1,3 +1,4 @@
+import DemoProduct from "../../components/DemoProduct";
 import { formatPercent } from "../../services/format";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -263,6 +264,18 @@ export function ForecastChart({ topic, origin }: { topic: Topic; origin: string 
   );
 }
 function TrendDetail({ topic: t, data }: { topic: Topic; data: Catalog }) {
+  const { user } = useAuth();
+  const publicFeed = useQuery({
+    queryKey: ["public-videos", user?.id],
+    enabled: import.meta.env.VITE_DEMO_MODE === "true" && data.data_source_type === "DEMO_SEED",
+    gcTime: 0,
+    retry: false,
+    queryFn: () =>
+      api<{
+        posts: { id: string; caption: string | null; media_format: string; published_at: string }[];
+      }>("/intelligence/status"),
+  });
+  const videos = publicFeed.data?.posts.filter((p) => p.media_format === "PUBLIC_SNAPSHOT");
   const delta = t.growth_delta;
   return (
     <div className="bento-rows">
@@ -328,14 +341,32 @@ function TrendDetail({ topic: t, data }: { topic: Topic; data: Catalog }) {
             )}
             {t.related_products?.length ? (
               t.related_products.map((p) => (
-                <p className="record12" key={p}>
-                  {p}
-                </p>
+                <div key={p}>
+                  <DemoProduct name={p} />
+                  <p>{p}</p>
+                </div>
               ))
             ) : (
               <p className="sub">No product links supplied.</p>
             )}
           </div>
+          {videos?.length ? (
+            <section className="mt-4">
+              <h3>Public YouTube snapshots</h3>
+              <small>Separate from forecast inputs</small>
+              {videos.slice(0, 3).map((v) => (
+                <a
+                  key={v.id}
+                  className="record12 text-link"
+                  href={"https://www.youtube.com/watch?v=" + encodeURIComponent(v.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {v.published_at.slice(0, 10)} · {v.caption} ↗
+                </a>
+              ))}
+            </section>
+          ) : null}
           <dl className="topic-facts">
             <div>
               <dt>Category</dt>

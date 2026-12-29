@@ -35,7 +35,7 @@ from backend.app.models.intelligence import CampaignEvent, PredictionDelta
 from backend.app.models.planner import PlanApproval, PlannerPlan
 from backend.app.models.trustgate import AgencyEngagement, Application, Product
 from backend.app.schemas.campaigns import LivePool
-from backend.app.services import trustgate
+from backend.app.services import showcase, trustgate
 from backend.app.services.authentication.accounts import audit
 from backend.app.services.creator_passport import read_forecast
 from backend.app.services.ripple_detector import Observation
@@ -110,7 +110,7 @@ async def connected(db, account_ids):
             User.is_active,
             SocialAccount.revoked_at.is_(None),
             SocialAccount.sync_status == "SYNCED",
-            SocialAccount.access_token_encrypted.is_not(None),
+            showcase.credential(db),
             SocialAccount.connected_at.is_not(None),
             SocialAccount.last_synced_at >= SocialAccount.connected_at,
         )
@@ -119,6 +119,8 @@ async def connected(db, account_ids):
 
 
 async def load_pool(db, c):
+    if showcase.demo(db):
+        return await showcase.pool(db, c, await grants(db, c.brand_id))
     try:
         raw = await run_in_threadpool((POOLS / f"{c.id}.json").read_bytes)
         manifest = LivePool.model_validate_json(raw)
@@ -297,7 +299,7 @@ async def preview(db, c, viewer, budgets):
         if not c.plan_id and viewer == c.brand_id and len(budgets) == 1 and not data["restricted"]:
             data["revision"] = revision(c, manifest, candidates, usual, result)
         results.append(data)
-    return {"scenarios": results, "data_source_type": "OAUTH_VERIFIED"}
+    return {"scenarios": results, "data_source_type": db.sync_session.post_source}
 
 
 async def plan(db, c, reviewed=None):
@@ -337,10 +339,12 @@ async def plan(db, c, reviewed=None):
             ),
             risk_notes=f"Trust risk {candidate.trust_risk:.2f}. " + ", ".join(candidate.flags),
         )
-        db.add(row)
+        # A rehearsal locks the proposal only. Live allocations cannot be reset or activated.
+        if not showcase.demo(db) or c.id == showcase.key("winter"):
+            db.add(row)
     await db.flush()
     snapshot = {
-        "data_source_type": "OAUTH_VERIFIED",
+        "data_source_type": db.sync_session.post_source,
         "campaign_id": str(c.id),
         "product_id": str(c.product_id),
         "budget": c.budget_inr,
@@ -365,14 +369,24 @@ async def plan(db, c, reviewed=None):
 
 async def approve(db, c):
     expect(c, "PENDING_APPROVAL")
+    rehearsal = showcase.demo(db)
+    if rehearsal:
+        product = await trustgate.product(db, c.product_id, lock=True)
+        if product.brand_id != c.brand_id or trustgate.current(product) != trustgate.APPROVED:
+            raise HTTPException(409, "Current TrustGate approval required")
     proposal = await db.get(PlannerPlan, c.plan_id)
+    if rehearsal and proposal.snapshot.get("data_source_type") != "DEMO_SEED":
+        raise HTTPException(409, "Rehearsal plan required")
     approval = PlanApproval(plan_id=c.plan_id, approver_id=c.brand_id, snapshot=proposal.snapshot)
     db.add(approval)
     await db.flush()
     await db.refresh(approval)
     c.approved_at = approval.approved_at
     c.approved_by = approval.approver_id
-    c.status = "APPROVED"
+    # End a rehearsal at the approval gate. No OAuth activation or live spend.
+    c.status = "COMPLETED" if rehearsal else "APPROVED"
+    if rehearsal:
+        c.completed_at = approval.approved_at
     audit(db, c.brand_id, "planner.approved", "planner_plan", c.plan_id)
 
 

@@ -11,7 +11,7 @@ from sqlalchemy.orm import load_only
 
 from backend.app.config import IntelligenceSettings
 from backend.app.graph import repository
-from backend.app.models import CreatorProfile, Post, Scope, SocialAccount, Source
+from backend.app.models import CreatorProfile, Post, Scope, SocialAccount
 from backend.app.models.campaigns import (
     Campaign,
     ConversionEvent,
@@ -201,7 +201,7 @@ async def ripples(db, c):
     posts = {
         f"Content:{post}": str(uid)
         for post, uid in await db.execute(
-            active_public_posts().where(Post.id.in_(ids(view, "Content")))
+            active_public_posts(db).where(Post.id.in_(ids(view, "Content")))
         )
     }
     reachable = {
@@ -240,7 +240,7 @@ async def ripples(db, c):
 
 async def frozen(db, c):
     record = await db.get(PlannerPlan, c.plan_id)
-    if not record or record.snapshot.get("data_source_type") != "OAUTH_VERIFIED":
+    if not record or record.snapshot.get("data_source_type") != db.sync_session.post_source:
         raise HTTPException(409, "Live snapshot required")
     return record.snapshot
 
@@ -263,7 +263,7 @@ async def replay(db, c, viewer, rows):
             select(Post)
             .where(
                 Post.social_account_id.in_(accounts.values()),
-                Post.data_source_type == Source.OAUTH_VERIFIED,
+                Post.data_source_type == db.sync_session.post_source,
                 Post.published_at >= c.activated_at,
                 Post.published_at <= cutoff,
             )
@@ -296,7 +296,7 @@ async def time_machine(db, c, rows, creator_id, viewer):
             .where(
                 Post.creator_id == creator_id,
                 Post.social_account_id == row.account_id,
-                Post.data_source_type == Source.OAUTH_VERIFIED,
+                Post.data_source_type == db.sync_session.post_source,
                 Post.published_at.between(start, end),
             )
             .order_by(Post.published_at)
@@ -401,6 +401,8 @@ async def audiences(db, viewer, rows):
     ):
         bins = Counter()
         for item in (a.audience_json or {}).get("segments", []):
+            if item.get("age_group", "").startswith(("City ·", "Device ·")):
+                continue
             value = item.get("viewer_percentage", item.get("followers"))
             if item.get("age_group") and isinstance(value, (float, int)) and value >= 0:
                 bins[str(item["age_group"])] += value

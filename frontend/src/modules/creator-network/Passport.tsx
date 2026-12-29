@@ -418,7 +418,7 @@ export default function PassportPage() {
               </div>
               <h3>Influencer Intel</h3>
               {f &&
-              f.data_source_type === "OAUTH_VERIFIED" &&
+              f.data_source_type === d.data_source_type &&
               f.creator_id === id &&
               f.target_coverage === 0.8 ? (
                 <Gauge f={f} />

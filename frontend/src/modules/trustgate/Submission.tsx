@@ -1,3 +1,4 @@
+import DemoProduct, { demoPhoto } from "../../components/DemoProduct";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -71,6 +72,11 @@ function ProductForm() {
   const role = useAuth().user!.role,
     go = useNavigate();
   const clients = useResource<Client[]>("/agency/engagements", role === "AGENCY");
+  const submissions = useResource<{ product_id: string; name: string }[]>(
+    "/trustgate",
+    import.meta.env.VITE_DEMO_MODE === "true",
+  );
+  const examples = submissions.data?.filter((item) => demoPhoto(item.name));
   const active = clients.data?.filter((c) => c.status === "ACTIVE") ?? [];
   const [step, move] = useState(0),
     [error, warn] = useState("");
@@ -175,6 +181,7 @@ function ProductForm() {
             {step === 0 && (
               <>
                 <p className="sub">Fields marked * are required.</p>
+                <DemoProduct name={values.name} />
                 {role === "ADMIN" && field("brand_id", "Owning brand ID", true)}
                 {role === "AGENCY" &&
                   (clients.isError ? (
@@ -406,6 +413,28 @@ function ProductForm() {
               View submissions
             </Link>
           </Panel>
+          {examples?.length ? (
+            <Panel title="Demo submissions">
+              <div className="grid grid-cols-2 gap-3">
+                {examples.map(({ product_id, name }) => (
+                  <Link
+                    key={product_id}
+                    to={"/trustgate/review?product=" + encodeURIComponent(product_id)}
+                    className="min-w-0 text-xs font-bold hover:underline"
+                  >
+                    <img
+                      className="mb-2 aspect-video w-full border-2 border-black object-cover"
+                      src={demoPhoto(name)}
+                      alt=""
+                      onError={(event) => (event.currentTarget.hidden = true)}
+                    />
+                    {name}
+                  </Link>
+                ))}
+              </div>
+              <small>Illustrative photos only. Open a product to review its checks.</small>
+            </Panel>
+          ) : null}
         </aside>
       </form>
     </div>

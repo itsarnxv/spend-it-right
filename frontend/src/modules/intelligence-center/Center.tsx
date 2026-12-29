@@ -19,7 +19,13 @@ import { useAuth } from "../../services/session";
 import { screens, permitted } from "../../app/navigation/RoleGuard";
 import type { PublicAd } from "../advertisement-intelligence/Ads";
 
-type Signal = { kind: string; topic?: string; previous_week?: number; current_week?: number };
+type Signal = {
+  basis?: string;
+  kind: string;
+  topic?: string;
+  previous_week?: number;
+  current_week?: number;
+};
 type Status = {
   last_sync_at: string | null;
   cycle: null | { status: string; started_at: string; stages: { stage: string; status: string }[] };
@@ -104,6 +110,9 @@ export default function Center() {
   const showAds = permitted(screens.find((s) => s.number === 8)!, user!.role);
   const data = status.data;
   const warnings = data?.feed.filter((s) => s.kind === "TREND_EARLY_WARNING");
+  const matches = data?.feed.filter(
+    (s) => s.kind === "MARKETING_OPPORTUNITY" && s.basis?.startsWith("YouTube snapshot"),
+  );
   return (
     <div className="intel12">
       <Heading
@@ -195,13 +204,20 @@ export default function Center() {
                         <TrendingUp size={19} />
                         <b>{s.topic}</b>
                         <span>
-                          {s.previous_week} → {s.current_week} posts / week
+                          {s.previous_week} → {s.current_week} posts /{" "}
+                          {s.basis?.startsWith("Trend Scout") ? "4 weeks · forecast" : "week"}
                         </span>
                       </div>
                     ))
                   ) : (
                     <Empty>No topic surge reported in the latest feed.</Empty>
                   )}
+                  {matches?.map((s) => (
+                    <div key={s.topic} className="record12">
+                      <b>{s.topic}</b>
+                      <small>{s.basis}</small>
+                    </div>
+                  ))}
                 </div>
               </Panel>
               <Panel title="Latest collected posts">
@@ -216,9 +232,20 @@ export default function Center() {
                           <small>{date(p.published_at, true)}</small>
                         </div>
                         <p>{p.caption || "No caption"}</p>
-                        <Link className="text-link" to={"/creators/" + p.creator_id}>
-                          Creator profile <ArrowUpRight size={15} />
-                        </Link>
+                        {p.media_format === "PUBLIC_SNAPSHOT" ? (
+                          <a
+                            className="text-link"
+                            target="_blank"
+                            rel="noreferrer"
+                            href={"https://www.youtube.com/watch?v=" + encodeURIComponent(p.id)}
+                          >
+                            Watch on YouTube ↗
+                          </a>
+                        ) : (
+                          <Link className="text-link" to={"/creators/" + p.creator_id}>
+                            Creator profile <ArrowUpRight size={15} />
+                          </Link>
+                        )}
                       </article>
                     ))
                   ) : (

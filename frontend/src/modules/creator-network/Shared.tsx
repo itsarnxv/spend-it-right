@@ -22,7 +22,12 @@ export function Photo({ url, product = false }: { url: string | null; product?: 
   const Icon = product ? ImageOff : UserRound;
   return (
     <span className={product ? "image13" : "avatar13"}>
-      {url?.startsWith("https://") && url !== error ? (
+      {url &&
+      (url.startsWith("https://") ||
+        (product &&
+          import.meta.env.VITE_DEMO_MODE === "true" &&
+          /^\/demo-products\/[a-z]+\.jpg$/.test(url))) &&
+      url !== error ? (
         <img
           src={url}
           alt={product ? "Product" : "Creator"}

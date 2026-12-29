@@ -1,3 +1,4 @@
+import DemoProduct from "../../components/DemoProduct";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
@@ -111,6 +112,7 @@ function Evidence({ data, path, check }: { data: RecordData; path: string; check
   const p = data.product;
   return (
     <div className="bento-stack">
+      <DemoProduct name={p?.name ?? data.name} />
       <Panel title="Evidence documents">
         <div className="bento-list">
           {!data.evidence_documents?.length && !data.document_types?.length && (

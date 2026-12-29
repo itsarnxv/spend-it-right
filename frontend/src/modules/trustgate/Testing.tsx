@@ -1,3 +1,4 @@
+import DemoProduct from "../../components/DemoProduct";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -272,6 +273,7 @@ function Tracker({ sample: s, reload }: { sample: Sample; reload: () => Promise<
         </Panel>
         <div className="bento-stack">
           <Panel title="Testing record">
+            <DemoProduct name={s.product_name} />
             <div className="stack14">
               <div className="line-item">
                 Current stage<b>{pretty(s.status)}</b>

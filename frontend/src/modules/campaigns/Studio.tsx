@@ -244,7 +244,8 @@ export default function Studio() {
                   to={
                     "/campaigns/" +
                     c.id +
-                    (c.status === "COMPLETED"
+                    (c.status === "COMPLETED" &&
+                    !(import.meta.env.VITE_DEMO_MODE === "true" && !c.activated_at)
                       ? "/report"
                       : c.status === "ACTIVE"
                         ? "/monitor"
@@ -260,8 +261,9 @@ export default function Studio() {
         </Panel>
         <Panel title="Before launch">
           <p>
-            Matching uses consented applicants and validated live forecasts. Only the owning brand
-            can approve and activate a campaign.
+            {import.meta.env.VITE_DEMO_MODE === "true"
+              ? "Demo forecasts use synthetic creator histories. Brand approval locks the rehearsal plan without activating spend."
+              : "Matching uses consented applicants and validated live forecasts. Only the owning brand can approve and activate a campaign."}
           </p>
           <p className="note14">
             The product needs an HTTPS purchase link or website for conversion tracking.

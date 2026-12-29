@@ -8,7 +8,9 @@ from pydantic import ValidationError
 
 from backend.app.core.permissions import Current, require_roles
 from backend.app.core.screens import screen
+from backend.app.database import DB
 from backend.app.models import Role
+from backend.app.services.showcase import enrich
 from ml_engine.agents.trend_scout.schemas import (
     Detail,
     Evaluation,
@@ -40,7 +42,12 @@ def load_snapshot(source: Annotated[Source, Depends(authorized_source)]) -> Snap
     return data
 
 
-Report = Annotated[Snapshot, Depends(load_snapshot)]
+async def workspace_report(db: DB, data: Annotated[Snapshot, Depends(load_snapshot)]) -> Snapshot:
+    await enrich(db, data)
+    return data
+
+
+Report = Annotated[Snapshot, Depends(workspace_report)]
 
 
 class Catalog(Metadata):

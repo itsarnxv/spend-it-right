@@ -1,3 +1,4 @@
+import { demoPhoto } from "../../components/DemoProduct";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ExternalLink, ImageIcon, Info } from "lucide-react";
@@ -147,6 +148,7 @@ function publicUrl(value: string | null) {
   }
 }
 export function AdCard({ ad: a }: { ad: PublicAd }) {
+  const photo = demoPhoto(a.ad_copy?.replace("[DEMO_SEED] ", ""));
   const url = publicUrl(a.creative_url),
     link = publicUrl(a.landing_page_url);
   const [failed, setFailed] = useState(false);
@@ -162,7 +164,9 @@ export function AdCard({ ad: a }: { ad: PublicAd }) {
         {a.product_category || "Uncategorized"}
       </small>
       <div className="preview12">
-        {image ? (
+        {photo && !failed ? (
+          <img src={photo} alt="Illustrative demo creative" onError={() => setFailed(true)} />
+        ) : image ? (
           <img
             src={url.href}
             alt={"Creative from " + a.advertiser_name}
@@ -177,6 +181,8 @@ export function AdCard({ ad: a }: { ad: PublicAd }) {
           <a href={url.href} target="_blank" rel="noreferrer">
             Open creative <ExternalLink size={14} />
           </a>
+        ) : photo && !failed ? (
+          "Demo creative"
         ) : (
           "Preview unavailable"
         )}
@@ -197,7 +203,7 @@ export function AdCard({ ad: a }: { ad: PublicAd }) {
           Last seen <b>{date(a.last_seen_at)}</b>
         </div>
       </footer>
-      <small>{pretty(a.data_source_label)}</small>
+      <small>{photo ? "Demo Seed · simulated ad" : pretty(a.data_source_label)}</small>
     </article>
   );
 }

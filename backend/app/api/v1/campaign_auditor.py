@@ -6,15 +6,22 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import ValidationError
+from sqlalchemy import select
 
 from backend.app.api.v1.trend_scout import authorized_source
+from backend.app.core.permissions import Current
 from backend.app.core.screens import screen
+from backend.app.database import DB
+from backend.app.models import Platform, SocialAccount
+from backend.app.services import showcase
+from backend.app.services.campaigns import grants
 from ml_engine.agents.campaign_auditor.alignment import BriefScorer
 from ml_engine.agents.campaign_auditor.schemas import (
     AuditRequest,
     AuditResponse,
     Evaluation,
     Metadata,
+    Profile,
     Snapshot,
 )
 from ml_engine.data.splits import Source
@@ -51,8 +58,23 @@ def evaluation(data: Report) -> Evaluation:
 
 @router.post("/audit/creators", dependencies=[screen(20)])
 @router.post("/agents/campaign-auditor/audit/creators", dependencies=[screen(20)])
-def audit(payload: AuditRequest, data: Report) -> AuditResponse:
-    """Compare one brief with up to 50 creator histories from a single source."""
+async def audit(payload: AuditRequest, data: Report, db: DB, actor: Current) -> AuditResponse:
+    """Compare consented demo histories or a single-source benchmark."""
+    if showcase.demo(db) and data.evaluation.data_source_type == "DEMO_SEED":
+        profiles = data.profiles.copy()
+        allowed = await grants(db, actor.user.id)
+        for account in await db.scalars(
+            select(SocialAccount).where(
+                showcase.credential(db),
+                SocialAccount.creator_id.in_(allowed),
+                SocialAccount.revoked_at.is_(None),
+                SocialAccount.platform == Platform.YOUTUBE,
+            )
+        ):
+            signal = (account.audience_json or {}).get("showcase")
+            if signal and signal["dataset"] == data.evaluation.dataset_id:
+                profiles[str(account.creator_id)] = Profile.model_validate(signal["profile"])
+        data = data.model_copy(update={"profiles": profiles})
     if any(key not in data.profiles for key in payload.creator_ids):
         raise HTTPException(404, "One or more creators are unavailable for this source")
     scorer = BriefScorer(payload.brief, data.idf)

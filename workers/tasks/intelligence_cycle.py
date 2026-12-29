@@ -270,7 +270,13 @@ STAGES = (observe, understand, remember, compare, learn, recommend)
 
 
 async def run_cycle(engine, settings: IntelligenceSettings, now: datetime | None = None):
+    from backend.app.database import DEMO_DATABASE
+    from backend.app.services.showcase import key
+
     async with scoped_session(engine, Source.OAUTH_VERIFIED) as db:
+        if engine.url.database == DEMO_DATABASE and await db.get(IntelligenceRun, key("cycle")):
+            # The live projection replaces all edges. The rehearsal owns a separate snapshot.
+            return "SKIPPED"
         c = Cycle(db, settings, now or datetime.now(UTC))
         run = IntelligenceRun(status="RUNNING", stages=[], sources={}, feed=[])
         db.add(run)
