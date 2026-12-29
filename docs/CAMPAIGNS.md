@@ -92,6 +92,12 @@ Send `POST /api/v1/webhooks/conversions` with a globally unique `event_id`,
 `event_type` of `SITE_VISIT` or `PURCHASE`, timezone-aware `occurred_at`, and
 exactly one of `promo_code` or `short_code`. Include `revenue_inr` for a purchase,
 preferably as a decimal string. Do not send an attribution label.
+An optional signed `utm` object may include the four redirect tags together.
+Supply `utm_source=spend_it_right`, `utm_medium=creator`, the campaign UUID
+as `utm_campaign` and the link's short code as `utm_content`. The campaign
+and link must match the submitted attribution key. Mismatches return 409.
+The existing tracking link identifies the campaign and creator in storage.
+
 Set `X-Timestamp` to the current Unix time in seconds. Set `X-Signature` to
 the lowercase hex HMAC-SHA256 using the configured secret string as UTF-8
 bytes over the ASCII timestamp, a single dot and the exact JSON body bytes.

@@ -93,7 +93,15 @@ class Disclosure(Body):
     ad_disclosure_verified: StrictBool
 
 
+class ConversionUTM(Body):
+    utm_source: Literal["spend_it_right"]
+    utm_medium: Literal["creator"]
+    utm_campaign: UUID
+    utm_content: Text
+
+
 class Conversion(Body):
+    utm: ConversionUTM | None = None
     event_id: Text
     event_type: Literal["SITE_VISIT", "PURCHASE"]
     short_code: Text | None = None

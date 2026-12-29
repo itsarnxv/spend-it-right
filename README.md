@@ -24,7 +24,7 @@
   </p>
   <p>
     <img src="https://img.shields.io/badge/25%20screens-4--role%20RBAC-B18CFE?style=flat-square&amp;labelColor=151515" alt="25 screens 4-role RBAC" />
-    <img src="https://img.shields.io/badge/pytest-161%20passed-FF85E4?style=flat-square&amp;labelColor=151515" alt="pytest 161 passed" />
+    <img src="https://img.shields.io/badge/pytest-171%20passed-FF85E4?style=flat-square&amp;labelColor=151515" alt="pytest 171 passed" />
     <img src="https://img.shields.io/badge/Vitest-78%20passed-FFE14D?style=flat-square&amp;labelColor=151515" alt="Vitest 78 passed" />
   </p>
   <p>
@@ -394,11 +394,29 @@ cd ..
 
 | Check | Recorded result |
 | --- | --- |
-| Python · backend, workers and ML | **161 passed**, zero skips |
+| Python · backend, workers and ML | **171 passed**, zero skips |
 | Vitest · 15 files | **78 passed** |
 | TypeScript · Vite production build | **Both passed** |
 
 For just the campaign walkthrough, run `python -m pytest -v tests/backend/test_headset.py` with integration enabled. See [project status](PROJECT_STATUS.md) for verification history and the [CI workflow](.github/workflows/bootstrap.yml) for automated checks.
+
+### Validation and staging checks
+
+Run from the repository root in the activated Python environment. The delivery check requires local PostgreSQL with database creation privileges, Redis and a configured root `.env`. It creates and removes its own database and uses temporary signing keys and a loopback FastAPI server. No production or demo account is needed.
+
+```powershell
+python ml_engine/scripts/evaluate_validation_suite.py
+python backend/scripts/check_oauth_readiness.py
+python backend/scripts/validate_staging_delivery.py
+```
+
+The [validation diagnostics](docs/VALIDATION_DIAGNOSTICS.md) and [JSON results](docs/VALIDATION_DIAGNOSTICS.json) use a separate TF-IDF/SVD run. The default source is `SYNTHETIC_VALIDATION`. Training uses TRAIN and the last four weeks of TUNING are reserved for evaluation. FINAL_TEST stays sealed. The command replaces both reports, so preserve the synthetic baseline before running with an official CSV. Review the report before publishing benchmark results.
+
+- **Coverage.** Global to tier-specific calibration moved Nano from 85.88% to 84.71% and Mid from 69.89% to 73.12%. Mid remained below target. The validation slice had no Macro observations.
+- **Integrity.** The original threshold caught 38 of 48 spikes. Increasing it improved overall F1 but missed one additional spike. The published threshold remains unchanged.
+- **Allocation.** All five hard constraints passed at each of three budgets. Relative regret ranged from 61.10% to 85.37%. The hindsight solver knows future posting availability.
+- **Delivery.** A staging-only publisher checks the manifest and three CatBoost files before admin promotion. Two HTTP predictions matched the trained version. A signed UTM and promo-code purchase counted once. A repeat was idempotent. Revenue changes do not change view-based regret. Production still needs a trusted artifact source and a merchant sender.
+- **Social connections.** The read-only check uses temporary credentials to exercise authorization URLs and cookie-bound, one-use state for YouTube, Instagram and TikTok. It verifies YouTube S256 PKCE and the AES-256-GCM vault. Instagram and TikTok use state without PKCE in these adapters. Register callbacks and supply approved credentials as described in [Social Connect](docs/SOCIAL_CONNECT.md) before live testing.
 
 ### Rebuild the synthetic benchmark
 
@@ -468,9 +486,11 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the implementation record, open i
 - [x] Build the four-role platform, temporal pipeline, three agents and constrained planner.
 - [x] Connect TrustGate, creator permissions, campaign tracking and counterfactual reports across 25 screens.
 - [x] Exercise the synthetic benchmark and isolated Gaming Headset workflow.
-- [ ] Evaluate the official competition CSV when supplied. Investigate subgroup coverage, spike recall and regret on new validation data.
-- [ ] Complete live Meta and YouTube OAuth review and validate the limited TikTok Display integration with approved credentials.
-- [ ] Validate trusted live model publication and signed merchant conversion delivery in staging.
+- [x] Investigate subgroup coverage, spike recall and counterfactual regret on [held-out validation data](docs/VALIDATION_DIAGNOSTICS.md).
+- [ ] Evaluate the official competition CSV when supplied. Run `python ml_engine/scripts/evaluate_validation_suite.py --csv data/raw/competition.csv`.
+- [x] Verify OAuth authorization URLs, YouTube PKCE, state CSRF guards and AES-256 token vault encryption in [staging preflight](backend/scripts/check_oauth_readiness.py).
+- [ ] Complete external Meta, YouTube and TikTok app review with approved production credentials.
+- [x] Validate trusted live model publication and signed merchant conversion delivery in staging with the [loopback runner](backend/scripts/validate_staging_delivery.py) and [integration tests](tests/backend/test_staging_delivery.py).
 
 ## Contributing
 

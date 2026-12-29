@@ -105,8 +105,11 @@ async def conversion(request: Request, db: DB):
         if body.promo_code
         else TrackingLink.short_code == body.short_code,
     )
+    if body.utm and (body.utm.utm_campaign != c.id or body.utm.utm_content != link.short_code):
+        raise HTTPException(409, "UTM does not match tracking code")
     if (
         c.status not in ("ACTIVE", "COMPLETED")
+        or c.activated_at is None
         or body.occurred_at < c.activated_at
         or body.occurred_at > datetime.now(UTC)
         or body.occurred_at.astimezone(UTC).date() > c.end_date

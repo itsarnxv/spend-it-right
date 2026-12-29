@@ -1,0 +1,262 @@
+{
+  "source": "SYNTHETIC_VALIDATION",
+  "dataset_id": "6d607724fdcbc55e311fd8c42abfac1764d9982b9b37280104efb723db4ebc7c",
+  "origin": "2024-12-07T12:00:00+00:00",
+  "end_exclusive": "2025-01-04T12:00:00+00:00",
+  "rows": {
+    "train": 12397,
+    "early": 1111,
+    "late": 1116
+  },
+  "coverage": {
+    "tiers": [
+      {
+        "group": "NANO",
+        "calibration": 91,
+        "validation": 85,
+        "fallback": false,
+        "global_coverage": 0.8588235294117647,
+        "mondrian_coverage": 0.8470588235294118,
+        "global_flag": true,
+        "mondrian_flag": false,
+        "improved": true
+      },
+      {
+        "group": "MICRO",
+        "calibration": 464,
+        "validation": 477,
+        "fallback": false,
+        "global_coverage": 0.7756813417190775,
+        "mondrian_coverage": 0.7693920335429769,
+        "global_flag": false,
+        "mondrian_flag": false,
+        "improved": false
+      },
+      {
+        "group": "MID",
+        "calibration": 278,
+        "validation": 279,
+        "fallback": false,
+        "global_coverage": 0.6989247311827957,
+        "mondrian_coverage": 0.7311827956989247,
+        "global_flag": true,
+        "mondrian_flag": true,
+        "improved": true
+      },
+      {
+        "group": "MACRO",
+        "calibration": 0,
+        "validation": 0,
+        "fallback": true
+      },
+      {
+        "group": "MEGA",
+        "calibration": 278,
+        "validation": 275,
+        "fallback": false,
+        "global_coverage": 0.7854545454545454,
+        "mondrian_coverage": 0.7963636363636364,
+        "global_flag": false,
+        "mondrian_flag": false,
+        "improved": true
+      }
+    ],
+    "topics": [
+      {
+        "group": "games / rhythm / cozy",
+        "calibration": 83,
+        "validation": 69,
+        "fallback": false,
+        "global_coverage": 0.7681159420289855,
+        "mondrian_coverage": 0.7681159420289855,
+        "global_flag": false,
+        "mondrian_flag": false,
+        "improved": false
+      },
+      {
+        "group": "care / plant / pet",
+        "calibration": 34,
+        "validation": 26,
+        "fallback": false,
+        "global_coverage": 0.6923076923076923,
+        "mondrian_coverage": 0.5384615384615384,
+        "global_flag": true,
+        "mondrian_flag": true,
+        "improved": false
+      },
+      {
+        "group": "game / streaming / accessibility",
+        "calibration": 32,
+        "validation": 31,
+        "fallback": false,
+        "global_coverage": 0.8064516129032258,
+        "mondrian_coverage": 0.7741935483870968,
+        "global_flag": false,
+        "mondrian_flag": false,
+        "improved": false
+      },
+      {
+        "group": "bread / making / budget decor",
+        "calibration": 31,
+        "validation": 30,
+        "fallback": false,
+        "global_coverage": 0.7333333333333333,
+        "mondrian_coverage": 0.6333333333333333,
+        "global_flag": true,
+        "mondrian_flag": true,
+        "improved": false
+      },
+      {
+        "group": "smart / lighting / watches",
+        "calibration": 30,
+        "validation": 34,
+        "fallback": false,
+        "global_coverage": 0.9117647058823529,
+        "mondrian_coverage": 0.9117647058823529,
+        "global_flag": true,
+        "mondrian_flag": true,
+        "improved": false
+      },
+      {
+        "group": "home / workouts / networking",
+        "calibration": 29,
+        "validation": 30,
+        "fallback": false,
+        "global_coverage": 0.8,
+        "mondrian_coverage": 0.8666666666666667,
+        "global_flag": false,
+        "mondrian_flag": true,
+        "improved": false
+      },
+      {
+        "group": "coding / workflows",
+        "calibration": 26,
+        "validation": 16,
+        "fallback": false,
+        "global_coverage": 0.8125,
+        "mondrian_coverage": 1.0,
+        "global_flag": false,
+        "mondrian_flag": true,
+        "improved": false
+      },
+      {
+        "group": "routines / sleep / skincare",
+        "calibration": 26,
+        "validation": 28,
+        "fallback": false,
+        "global_coverage": 0.8928571428571429,
+        "mondrian_coverage": 0.75,
+        "global_flag": true,
+        "mondrian_flag": false,
+        "improved": true
+      }
+    ]
+  },
+  "auditor": {
+    "held_out": 48,
+    "baseline": {
+      "threshold": 0.536065743113348,
+      "false_positive_rate": 0.0625,
+      "overall": {
+        "precision": 0.9370629370629371,
+        "recall": 0.9305555555555556,
+        "f1": 0.9337979094076655,
+        "roc_auc": 0.9592013888888888
+      },
+      "attacks": {
+        "5x_spike": {
+          "precision": 0.926829268292683,
+          "recall": 0.7916666666666666,
+          "f1": 0.8539325842696629,
+          "roc_auc": 0.8776041666666666
+        },
+        "deleted_gap": {
+          "precision": 0.9411764705882353,
+          "recall": 1.0,
+          "f1": 0.9696969696969697,
+          "roc_auc": 1.0
+        },
+        "topic_drift": {
+          "precision": 0.9411764705882353,
+          "recall": 1.0,
+          "f1": 0.9696969696969697,
+          "roc_auc": 1.0
+        }
+      }
+    },
+    "candidate": {
+      "threshold": 0.6002742975243582,
+      "false_positive_rate": 0.041666666666666664,
+      "overall": {
+        "precision": 0.9568345323741008,
+        "recall": 0.9236111111111112,
+        "f1": 0.9399293286219081,
+        "roc_auc": 0.9592013888888888
+      },
+      "attacks": {
+        "5x_spike": {
+          "precision": 0.9487179487179487,
+          "recall": 0.7708333333333334,
+          "f1": 0.8505747126436781,
+          "roc_auc": 0.8776041666666666
+        },
+        "deleted_gap": {
+          "precision": 0.96,
+          "recall": 1.0,
+          "f1": 0.9795918367346939,
+          "roc_auc": 1.0
+        },
+        "topic_drift": {
+          "precision": 0.96,
+          "recall": 1.0,
+          "f1": 0.9795918367346939,
+          "roc_auc": 1.0
+        }
+      }
+    },
+    "prefer_candidate": false,
+    "missed_spikes_by_changed_post_count": {
+      "2": 9,
+      "1": 1
+    }
+  },
+  "planner": {
+    "weights": {
+      "risk": 0.0,
+      "trust": 4445.461572426834,
+      "growth": 0.0
+    },
+    "budgets": [
+      {
+        "budget": 200000,
+        "spend": 200000,
+        "creators": 5,
+        "checks": 5,
+        "planned": 156150.0,
+        "oracle": 1066995.0,
+        "regret": 910845.0,
+        "ratio": 0.8536544219982287
+      },
+      {
+        "budget": 600000,
+        "spend": 600000,
+        "creators": 15,
+        "checks": 5,
+        "planned": 436039.0,
+        "oracle": 1553554.55,
+        "regret": 1117515.55,
+        "ratio": 0.7193281690687977
+      },
+      {
+        "budget": 1000000,
+        "spend": 1000000,
+        "creators": 24,
+        "checks": 5,
+        "planned": 749464.25,
+        "oracle": 1926828.35,
+        "regret": 1177364.1,
+        "ratio": 0.6110373557665373
+      }
+    ]
+  }
+}
