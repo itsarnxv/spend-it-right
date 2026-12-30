@@ -1,0 +1,219 @@
+[
+  {
+    "id": "landing",
+    "role": "PUBLIC",
+    "route": "/?replayIntro=1",
+    "title": "Landing & intro",
+    "lines": [
+      "Spend It Right. A headset launch, ten lakh rupees, and one question. Which creators should we hire?",
+      "Find rising topics. Estimate next-post views. Check unusual activity. Then plan the budget.",
+      "Follow this simulated campaign from the first forecast to the final report. Watch for the Demo Seed label."
+    ]
+  },
+  {
+    "id": "overview",
+    "login": "brand.demo",
+    "role": "BRAND",
+    "route": "/dashboard",
+    "title": "Brand overview",
+    "lines": [
+      "We sign in as the brand. The overview brings together campaign activity, creator relationships, and decisions that still need a person.",
+      "A draft is a proposal. Money stays uncommitted until the brand reviews it."
+    ]
+  },
+  {
+    "id": "intelligence",
+    "role": "BRAND",
+    "route": "/intelligence",
+    "title": "Intelligence Center",
+    "lines": [
+      "The intelligence cycle starts with observations and ends with recommendations. Click a stage to see what it does.",
+      "Before trusting a topic alert, check the collection time, source restrictions and the posts behind it."
+    ]
+  },
+  {
+    "id": "trends",
+    "role": "BRAND",
+    "route": "/trends",
+    "title": "Trend Explorer",
+    "lines": [
+      "Switch between rising topics. The solid line counts observed posts. The dashed line forecasts the next four weeks, with an eighty percent interval shaded around it.",
+      "Below the chart, look for creators and products connected to the conversation."
+    ]
+  },
+  {
+    "id": "ads",
+    "role": "BRAND",
+    "route": "/ad-intelligence",
+    "title": "Ad Intelligence",
+    "lines": [
+      "Compare the creative, the call to action and when each ad appeared. These examples show what a public library can reveal. Private spending and conversions remain unknown."
+    ]
+  },
+  {
+    "id": "graph",
+    "role": "BRAND",
+    "route": "/knowledge-graph",
+    "title": "Knowledge Graph",
+    "lines": [
+      "Start at EchoForge. Follow the studio microphone to a campaign post. From its topic, explore related posts and the creators behind them.",
+      "Each click exposes the relationship behind a connection, so a brand can trace how a creator entered the shortlist."
+    ]
+  },
+  {
+    "id": "discovery",
+    "role": "BRAND",
+    "route": "/creators",
+    "title": "Creator Discovery",
+    "lines": [
+      "Filter the network for gaming. Compare public profiles and availability. Private analytics still depend on the creator's permission."
+    ]
+  },
+  {
+    "id": "studio",
+    "role": "BRAND",
+    "route": "/campaigns/new",
+    "title": "Campaign Studio",
+    "lines": [
+      "Campaign Studio connects the verified product to an audience, topics, restrictions and a budget. Here is the saved quarter one gaming audio launch."
+    ]
+  },
+  {
+    "id": "planner",
+    "role": "BRAND",
+    "route": "/campaigns/:id/planner",
+    "title": "Spending Planner",
+    "lines": [
+      "Follow ten lakh rupees through the allocation chart. Now reduce the budget to six lakh.",
+      "Google OR Tools recalculates. At least four creators, three posts each at most, and only two mega creators allowed. No creator gets over three and a half lakh. Total spend stays within budget.",
+      "Inspect each forecast and its risks. Unspent money stays in reserve."
+    ]
+  },
+  {
+    "id": "gate",
+    "role": "BRAND",
+    "route": "/campaigns/:id/planner",
+    "title": "Human approval",
+    "lines": [
+      "The checklist asks a person to review exclusions, uncertainty, and the exact amount. This is the final confirmation gate. We cancel here and leave the rehearsal unlocked."
+    ]
+  },
+  {
+    "id": "copilot",
+    "role": "BRAND",
+    "route": "/campaigns/:id/planner",
+    "title": "AI Copilot",
+    "lines": [
+      "Let's ask the Copilot what to check before approving a plan. The answer streams into the workspace. The solver controls the allocation, and the brand controls approval."
+    ]
+  },
+  {
+    "id": "report",
+    "role": "BRAND",
+    "route": "/campaigns/:id/report",
+    "title": "Attribution",
+    "lines": [
+      "For outcomes, switch to a separate completed winter simulation. Tracking links and promo codes tie clicks and purchases to creators.",
+      "Compare actual views against the forecast range. Directly tracked events stay separate from model estimates."
+    ]
+  },
+  {
+    "id": "counterfactual",
+    "role": "BRAND",
+    "route": "/campaigns/:id/report",
+    "title": "Counterfactuals",
+    "lines": [
+      "What if we had left one creator out? Run the alternative allocation and compare it with the original.",
+      "Budget regret measures the gap to a feasible plan chosen in hindsight. Campaign Autopsy traces performance and conversion gaps."
+    ]
+  },
+  {
+    "id": "review",
+    "login": "agency.demo",
+    "role": "AGENCY",
+    "route": "/trustgate/review",
+    "title": "Internal verification",
+    "lines": [
+      "Only administrators provision Agency accounts for internal verification officers. Brands cannot approve their own submissions.",
+      "Compare the keyboard evidence with the assistant's notes. Updating this pending check leaves a permanent record without certifying the product."
+    ]
+  },
+  {
+    "id": "shipment",
+    "role": "AGENCY",
+    "route": "/product-testing",
+    "title": "Sample coordination",
+    "lines": [
+      "The officer can also coordinate samples. We accept a pending headset request. Shipping, receipt and testing remain separate steps, each requiring a real update."
+    ]
+  },
+  {
+    "id": "passport",
+    "login": "creator.demo",
+    "role": "INFLUENCER",
+    "route": "/creators/:id/passport",
+    "title": "Creator Data Passport",
+    "lines": [
+      "Switch to the creator. Mira's passport gathers her history, audience insights and an eighty percent prediction interval for her next post.",
+      "The interval makes uncertainty visible before either side commits to a collaboration."
+    ]
+  },
+  {
+    "id": "consent",
+    "role": "INFLUENCER",
+    "route": "/creators/:id/passport",
+    "title": "Consent Manager",
+    "lines": [
+      "Mira controls each permission separately. We revoke the brand's audience access, then restore the same grant. Sharing one category does not unlock the rest."
+    ]
+  },
+  {
+    "id": "market",
+    "role": "INFLUENCER",
+    "route": "/marketplace",
+    "title": "Creator Marketplace",
+    "lines": [
+      "Inside the creator marketplace, only eligible products appear. Open a trust passport before applying. It shows exactly which claims have supporting evidence."
+    ]
+  },
+  {
+    "id": "reviews",
+    "role": "INFLUENCER",
+    "route": "/product-testing",
+    "title": "Independent reviews",
+    "lines": [
+      "Read the unpaid sample review. Then switch to paid promotional posts. Separate records and labels keep editorial feedback distinct from a sponsored deliverable."
+    ]
+  },
+  {
+    "id": "product",
+    "login": "admin.master",
+    "role": "ADMIN",
+    "route": "/products/:id/trust-passport",
+    "title": "Product Trust Passport",
+    "lines": [
+      "Finally, the administrator opens the headset's public passport. Seven checks show what was verified, what remains open, and when review is due.",
+      "Document checks alone cannot guarantee safety. The limitations stay visible."
+    ]
+  },
+  {
+    "id": "operations",
+    "role": "ADMIN",
+    "route": "/admin/operations",
+    "title": "Admin Operations",
+    "lines": [
+      "Operations shows service health, connector status and synchronization history. The Users tab is where an administrator provisions verification staff.",
+      "The security log records sensitive actions for review."
+    ]
+  },
+  {
+    "id": "closing",
+    "role": "ADMIN",
+    "route": "/admin/operations",
+    "title": "Architecture & benchmarks",
+    "lines": [
+      "React and FastAPI connect the models, graph, and solver. These benchmarks use synthetic data. Official results are pending.",
+      "Spend It Right. Keep the decision human."
+    ]
+  }
+]
