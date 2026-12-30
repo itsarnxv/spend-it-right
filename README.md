@@ -39,11 +39,54 @@
     <a href="#architecture">Architecture</a> •
     <a href="#ml-and-math">ML &amp; Math</a> •
     <a href="#ui-showcase">UI Showcase</a> •
-    <a href="#quickstart">Quickstart</a> •
+    <a href="#quickstart-reproduce-main-results-1-command">Quickstart</a> •
     <a href="#rbac-and-security">RBAC &amp; Security</a> •
-    <a href="#project-structure">Project Structure</a>
+    <a href="#repository-structure">Repository Structure</a>
   </p>
 </div>
+
+## Submission Links
+
+- [Live prototype](https://spend-it-right-ruddy.vercel.app) · [API docs](https://api-production-46d9f638.up.railway.app/docs)
+- [Technical report source](docs/SPEND_IT_RIGHT_REPORT.md) · PDF submitted separately
+- **Demo video** · URL pending
+
+## Quickstart: Reproduce Main Results (1 Command)
+
+Use **Python 3.11+** from the repository root. No pip install, environment file, network connection, model download, API key, Docker or database is required.
+
+```sh
+python scripts/reproduce_results.py
+```
+
+Expect **39/39 rows matched** and exit code **0**. The [scorer](scripts/reproduce_results.py) recomputes metrics from saved synthetic predictions, ranks the tuning trials, checks the allocations and compares results at the precision in [the reference table](results/metrics.json). It writes full-precision scores and any differences to `output/reproduce/metrics.json`. A mismatch returns a nonzero exit code.
+
+| Experiment | Expected result |
+| --- | --- |
+| Trend Scout, five origins | ARIMA P@10 and R@10 **0.6400**, NDCG@10 **0.7060**, MAE **2.6325**, MAPE **16.75%** |
+| Influencer Intel, 2,176 final posts | History coverage **75.78%** and draft coverage **77.57%** for nominal 80% intervals |
+| Campaign Auditor vs. Largest Jump | Mixed F1 **0.9479 vs. 0.6966**, ROC-AUC **0.9808 vs. 0.6535** |
+| Spending Planner | **20/20** budgets feasible. Full-agent plans select **5 / 15 / 20** creators at ₹2 / 6 / 10 lakh with zero reserve |
+| Separate tuning-window diagnostic | **5 / 15 / 24** creators at the same budgets, **15/15** constraints passed, hindsight regret **85.37% / 71.93% / 61.10%** |
+
+The two plans use different forecast inputs and evaluation windows. See [validation diagnostics](docs/VALIDATION_DIAGNOSTICS.md) and [full benchmark tables](#verified-benchmarks). These numbers measure synthetic performance. The hosted services, staging purchase and UI walkthrough are separate checks.
+
+**Optional full rebuild** · To regenerate predictions and solve plans from scratch, use a virtual environment (tested on Python 3.13). The first run downloads the pinned MiniLM model unless already cached. No service credentials are required.
+
+```sh
+python -m pip install -r scripts/requirements-reproduce.txt
+python scripts/reproduce_results.py --rebuild
+```
+
+This writes new evidence under `output/reproduce/` and leaves the reference files intact. Numerical differences across ML runtimes are reported. Use the default command for a repeatable offline comparison.
+
+## Data Sources, Licences & Saved Predictions
+
+| Source | Distribution and use |
+| --- | --- |
+| [Synthetic benchmark](ml_engine/data/synthetic_benchmark.py), seed 42 | Project-generated, 320 fictional creators and 16,800 posts. The generator and derived results are included for review. No third-party raw data or download script is required. |
+| [Predictions](results/predictions.json) and [validation evidence](results/validation.json) | Synthetic forecasts, outcomes, risk scores, trials and allocations. The [data guide](data/README.md) documents the fields, licences and scoring. |
+| Official CSV, social accounts and provider feeds | Excluded from the experiments and Git distribution. Official data has not been supplied. Live access depends on consent and provider terms. |
 
 ## Overview
 
@@ -307,7 +350,14 @@ The [RBAC matrix](docs/RBAC_MATRIX.md) is authoritative. The frontend hides deni
 - **Human decisions.** The TrustGate assistant performs rule-based prechecks. An independent admin or provisioned verification officer records final decisions. Document checks cannot guarantee physical safety. Only the owning brand can approve and activate its campaign.
 - **Copilot.** When configured, a submitted question sends the conversation context and a server-selected page summary to Groq. Keep private information out of prompts. Model text is advisory and can be inaccurate.
 
-## Quickstart
+## Full Local Setup (Optional)
+
+Skip this section for results reproduction. The app uses the root [.env.example](.env.example) for local infrastructure and auth. Optional overrides can be copied once from the [backend](backend/.env.example) and [frontend](frontend/.env.example) templates. Leave private keys blank unless you enable the corresponding integration. All Vite settings are public.
+
+```powershell
+if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (-not (Test-Path frontend/.env)) { Copy-Item frontend/.env.example frontend/.env }
+```
 
 Run these commands in PowerShell from the repository root. Use **Python 3.11+**, **Docker Desktop** with Linux containers and Docker Compose v2. For frontend development use **Node.js 20.19+, 22.12+ or 24+** with npm. The [local setup notes](PROJECT_STATUS.md#local-setup) cover host configuration.
 
@@ -448,7 +498,7 @@ python -m scripts.audit_demo .
 - For official data, follow the [benchmark guide](docs/BENCHMARKS.md). Validate with `python -m ml_engine.data.ingest validate data/raw/competition.csv`. Keep the official CSV outside Git and never apply `--demo` to it.
 - Sign in before reading [top trends](http://127.0.0.1:8000/api/v1/agents/trend-scout/trends/top), [interval coverage](http://127.0.0.1:8000/api/v1/agents/influencer-intel/evaluation) or [auditor results](http://127.0.0.1:8000/api/v1/agents/campaign-auditor/evaluation). For direct API calls send a bearer token. Official reports require an admin.
 
-## Project structure
+## Repository Structure
 
 ```text
 .
@@ -474,7 +524,9 @@ python -m scripts.audit_demo .
 |   `-- tests/             Vitest suites
 |-- docs/
 |   `-- assets/            Banner and screenshot gallery
-|-- scripts/               Environment setup and benchmark audit
+|-- data/                  Data provenance and local-only dataset folders
+|-- results/               Synthetic predictions and reference metrics
+|-- scripts/               Reproduction, environment setup and benchmark audit
 `-- tests/                 Backend integration and ML tests
 ```
 

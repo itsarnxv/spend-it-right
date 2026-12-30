@@ -1,5 +1,12 @@
 # Spend It Right · Project status
 
+## Submission reproduction · 30 December 2026
+
+- Run `python scripts/reproduce_results.py` from the root with Python 3.11+. The standard-library scorer checks [saved synthetic evidence](data/README.md) and writes regenerated metrics to ignored `output/reproduce/`. The [quickstart](README.md#quickstart-reproduce-main-results-1-command) also covers a full `--rebuild` with a pinned encoder and temporary model storage.
+- Offline replay and the CPU rebuild with cached MiniLM each exited 0 with **39/39** rows matched. ARIMA precision was 0.6400, final history and draft coverage were 75.78% and 77.57%, and mixed Auditor F1 was 0.9479. All 20 stress budgets and 15 validation constraints passed. The full benchmark and separate tuning diagnostic use different candidate forecasts. Their ₹10 lakh plans selected 20 and 24 creators respectively.
+- All 59 ML tests passed, including isolated replay, altered-prediction detection and source and allocation guards. Ruff lint and formatting passed. No known reproduction failure remains. Full retraining can vary with the numerical environment. The replay does not test the live app or reproduce staging payments.
+- No official CSV or redistribution grant was supplied. Keep provider records and raw files local. Next, insert the demo video URL when supplied and confirm reviewers can access the private repository.
+
 ## Hosted demo · 30 December 2026
 
 - All 179 Python tests passed with integration and Neo4j enabled, including a new shipment reset regression. All 84 frontend tests passed. TypeScript, Vite production build, ESLint, Ruff and the 512 MB local container import check passed. An intermittent campaign analytics test failed on an earlier run and passed in isolation and on both subsequent full runs.

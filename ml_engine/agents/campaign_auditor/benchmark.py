@@ -188,7 +188,7 @@ class Benchmark:
             frozenset(r.creator_id for r in records),
         )
 
-    def compare(self, held_out, donors, seed):
+    def compare(self, held_out, donors, seed, *, capture=None):
         if any(p.record.creator_id in self.fitted_creators for h in held_out for p in h):
             raise DataLeakageError(
                 "Benchmark creators must be held out from fitting and calibration"
@@ -196,6 +196,8 @@ class Benchmark:
         copies = challenges(held_out, donors, seed)
         auditor = self.calibration.predict(self.detectors.signals(copies))
         baseline = np.array([LargestJumpBaseline.score(h) for h in copies])
+        if capture is not None:
+            capture(self, auditor, baseline)
 
         def compare(kinds):
             idx, y = paired_indices(len(held_out), kinds)

@@ -39,7 +39,7 @@ def partition(rows):
     return train, early, late, origin
 
 
-def coverage(train, early, late, topics, public):
+def coverage(train, early, late, topics, public, capture=None):
     builder = FeatureBuilder(topics, fit_caption_encoder(train))
     model = QuantileModel.fit(builder.build(train), with_draft=False)
     cal = builder.build(early)
@@ -70,6 +70,14 @@ def coverage(train, early, late, topics, public):
                     q = adjustment(cal.targets[fit], estimates[fit])
                     adjusted = replace(model, q_hat=q).predict(valid.history.loc[mask])
                 old, new = measure(baseline[mask]), measure(adjusted)
+                if capture is not None:
+                    label = topics.labels[int(key)] if name == "topics" else str(key)
+                    capture.setdefault(name, {})[label] = dict(
+                        calibration=n,
+                        actual=actual.tolist(),
+                        global_bounds=baseline[mask][:, [0, 2]].tolist(),
+                        adjusted_bounds=adjusted[:, [0, 2]].tolist(),
+                    )
                 record.update(
                     global_coverage=old,
                     mondrian_coverage=new,
@@ -93,7 +101,7 @@ def coverage(train, early, late, topics, public):
     )
 
 
-def integrity(train, early, late, topics):
+def integrity(train, early, late, topics, capture=None):
     original = histories(train, topics)
     ref, cal, held = cohorts(original, 42)
     fit = tuple(r for r in train if r.record.creator_id in ref or r.record.creator_id in cal)
@@ -131,6 +139,10 @@ def integrity(train, early, late, topics):
         )
 
     base, candidate = assess(model.auditor_threshold), assess(proposal)
+    if capture is not None:
+        capture["audit"] = dict(
+            scores=s.tolist(), baseline=float(model.auditor_threshold), candidate=float(proposal)
+        )
     keep = (
         candidate["overall"]["f1"] > base["overall"]["f1"]
         and candidate["false_positive_rate"] <= base["false_positive_rate"]
@@ -167,15 +179,14 @@ def verify_plan(plan, budget, pool):
     return sum(checks)
 
 
-def regret(train, early, late, topics, origin, dataset_id):
+def regret(train, early, late, topics, origin, dataset_id, capture=None):
     split = origin - timedelta(days=14)
     first = tuple(r for r in early if r.published_at < split)
     second = tuple(r for r in early if r.published_at >= split)
     if len(first) < 4 or not second:
         raise ValueError("Need observations in both early tuning fortnights")
-    weights = validate(
-        replay(train, first, topics, split), second, split, dataset_id
-    ).winner.weights
+    search = validate(replay(train, first, topics, split), second, split, dataset_id)
+    weights = search.winner.weights
     pool = replay(train, early, topics, origin)
     index = {c.creator_id: c for c in pool}
     actual = defaultdict(lambda: [0, 0, 0])
@@ -186,12 +197,20 @@ def regret(train, early, late, topics, origin, dataset_id):
             actual[uid][seen[uid]] = r.record.performance
             seen[uid] += 1
     outcomes = {k: actual[k] for k in index}
+    if capture is not None:
+        capture["trials"] = search.model_dump(mode="json")["trials"]
+        capture["pool"] = {
+            k: [c.followers, c.price, c.exclusion, outcomes[k]] for k, c in index.items()
+        }
+        capture["plans"] = {}
     result = []
     for budget in BUDGETS:
         plan = solve(pool, budget, weights)
         oracle = solve(pool, budget, weights, realized=outcomes)
         checks = verify_plan(plan, budget, index)
         verify_plan(oracle, budget, index)
+        if capture is not None:
+            capture["plans"][str(budget)] = dict(plan=plan.posts, oracle=oracle.posts)
 
         def value(p):
             return sum(DECAY[j] * outcomes[k][j] for k, n in p.posts.items() for j in range(n))
@@ -215,7 +234,9 @@ def regret(train, early, late, topics, origin, dataset_id):
 
 
 @threadpool_limits.wrap(limits=1)
-def evaluate(path):
+def evaluate(path, *, capture=None):
+    if capture is not None and path is not None:
+        raise ValueError("Prediction export is limited to synthetic validation")
     dataset = read_csv(path if path else generate_csv(), demo=path is None)
     if not dataset.report.valid:
         raise ValueError("CSV validation failed: " + ", ".join(dataset.report.errors))
@@ -223,11 +244,11 @@ def evaluate(path):
     with TemporaryDirectory() as folder:
         topics = freeze_topics(train, Path(folder) / "topics.joblib", tfidf=True)
         print("Computing coverage", flush=True)
-        groups = coverage(train, early, late, topics, path is not None)
+        groups = coverage(train, early, late, topics, path is not None, capture)
         print("Evaluating integrity challenges", flush=True)
-        audit = integrity(train, early, late, topics)
+        audit = integrity(train, early, late, topics, capture)
         print("Replaying OR-Tools plans", flush=True)
-        plans = regret(train, early, late, topics, origin, dataset.dataset_id)
+        plans = regret(train, early, late, topics, origin, dataset.dataset_id, capture)
     return dict(
         source="BENCHMARK_CSV" if path else "SYNTHETIC_VALIDATION",
         dataset_id=dataset.dataset_id,

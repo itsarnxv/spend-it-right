@@ -42,14 +42,16 @@ def cohorts(training, seed):
     return reference, calibration, keys[b:]
 
 
-def run(dataset: Dataset, root: Path, seed: int = 42) -> Snapshot:
+def run(dataset: Dataset, root: Path, seed: int = 42, *, capture=None) -> Snapshot:
+    if capture is not None and dataset.report.data_source_type != "DEMO_SEED":
+        raise ValueError("Replay export requires synthetic data")
     if not dataset.rows or not dataset.report.valid or not dataset.dataset_id:
         raise ValueError("A validated CSV is required")
     with threadpool_limits(limits=1):
-        return _build(dataset, root, seed)
+        return _build(dataset, root, seed, capture)
 
 
-def _build(dataset, root, seed):
+def _build(dataset, root, seed, capture=None):
     train = tuple(row for row in dataset.rows if row.split == Split.TRAIN)
     SplitGuard.training_rows(train)
     topics = _load_topics(root, dataset, train)
@@ -71,7 +73,9 @@ def _build(dataset, root, seed):
     held_out = [original[k] for k in test_ids if k in active]
     if not held_out:
         raise ValueError("No held-out creator has a FINAL_TEST observation")
-    overall, by_type = benchmark.compare(held_out, donor_topics(reference.values()), seed + 1)
+    overall, by_type = benchmark.compare(
+        held_out, donor_topics(reference.values()), seed + 1, capture=capture
+    )
     source = dataset.report.data_source_type
     evaluation = Evaluation(
         dataset_id=dataset.dataset_id,

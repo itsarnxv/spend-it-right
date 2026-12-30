@@ -69,14 +69,16 @@ def _load_topics(root, dataset, train) -> FrozenTopics:
     return topics
 
 
-def run(dataset: Dataset, root: Path, *, metric="performance") -> Snapshot:
+def run(dataset: Dataset, root: Path, *, metric="performance", capture=None) -> Snapshot:
+    if capture is not None and dataset.report.data_source_type != "DEMO_SEED":
+        raise ValueError("Replay export requires synthetic data")
     if not dataset.report.valid or not dataset.dataset_id or not dataset.rows:
         raise ValueError("A validated dataset is required")
     with threadpool_limits(limits=1):
-        return _build(dataset, root, metric)
+        return _build(dataset, root, metric, capture)
 
 
-def _build(dataset, root, metric):
+def _build(dataset, root, metric, capture=None):
     source = dataset.report.data_source_type
     rows = {split: tuple(r for r in dataset.rows if r.split == split) for split in Split}
     if not all(rows.values()):
@@ -119,6 +121,8 @@ def _build(dataset, root, metric):
             with_draft=report(saved.with_draft),
         )
         snapshot = Snapshot(evaluation=evaluation, forecasts=saved.forecast(builder.next_posts()))
+        if capture is not None:
+            capture(saved, tuning, test)
         path.replace(models / path.name)
 
     reports = root / "artifacts" / "influencer_intel"

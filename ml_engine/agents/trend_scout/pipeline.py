@@ -41,16 +41,25 @@ def _details(i, label, times, history_start, origin, model, creators, names):
 
 
 def run(
-    dataset: Dataset, root: Path, *, tfidf=False, window=Split.FINAL_TEST, dates=None, prophet=False
+    dataset: Dataset,
+    root: Path,
+    *,
+    tfidf=False,
+    window=Split.FINAL_TEST,
+    dates=None,
+    prophet=False,
+    capture=None,
 ) -> Snapshot:
+    if capture is not None and dataset.report.data_source_type != "DEMO_SEED":
+        raise ValueError("Replay export requires synthetic data")
     if not dataset.report.valid or not dataset.rows or not dataset.dataset_id:
         raise ValueError("A validated competition or demo dataset is required")
     # Suppress oversubscription on CI and machines with many BLAS/OpenMP threads.
     with threadpool_limits(limits=1):
-        return _build(dataset, root, tfidf, window, dates, prophet)
+        return _build(dataset, root, tfidf, window, dates, prophet, capture)
 
 
-def _build(dataset, root, tfidf, window, dates, prophet):
+def _build(dataset, root, tfidf, window, dates, prophet, capture=None):
     rows = dataset.rows  # read_csv sorts by UTC publication time
     source = dataset.report.data_source_type
     end = rows[0].t_end
@@ -96,6 +105,8 @@ def _build(dataset, root, tfidf, window, dates, prophet):
     latest = end - WINDOW if window == Split.TUNING else end + timedelta(microseconds=1)
     observe_before(latest)
     report = evaluate(times, predictions, window, provenance)
+    if capture is not None:
+        capture(times, predictions)
     details = [
         _details(i, label, times[i], start, latest, models[i]["ARIMA"], creators[i], names)
         for i, label in enumerate(topics.labels)

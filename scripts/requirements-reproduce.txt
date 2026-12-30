@@ -1,0 +1,4 @@
+# Optional --rebuild only. The default replay uses the Python standard library.
+-r ../ml_engine/requirements-transformers.txt
+# The planner service uses FastAPI's HTTPException.
+fastapi==0.136.1
