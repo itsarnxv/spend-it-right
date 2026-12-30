@@ -9,6 +9,48 @@
 - Corrected a fresh-seed shipment flush, a region conflict and a Railway restriction on Docker bind mounts. Keep `SIR_CLOUD_DEMO=1` limited to an intentional cloud seed process with the matching service encryption key. Routine API deployments do not reset data. Include only the four validated `DEMO_SEED.json` reports with the runtime sources in the private Railway upload. Git excludes the generated reports and credentials.
 - Maintenance remains for future deployments. The Railway CLI reports that support for `railway.json` ends on 1 January 2027. Migrate the service configuration before the next deployment. Monitor free-tier usage and cold starts. Third-party cookie blocking can affect refresh across these two domains.
 
+## Illustrated PDF · 30 December 2026
+
+- Created the [24-page A4 technical report](docs/SPEND_IT_RIGHT_REPORT.md) from the Markdown edition. It includes six saved screenshots, vector diagrams and charts, a linked contents page and a repository index. No application code changed.
+- Reviewed all rendered pages and corrected the permissions table overflow. Automated checks verified 80 text and table blocks, six embedded screenshots, 24 bookmarks and 125 internal links. No known layout defects remain.
+- The archived landing page predates the registration restriction. The planner screenshot uses a different candidate pool from the rehearsal. Both captions explain the differences. Refresh these images and the diagnostic tables for the next edition when matching captures and official results are available.
+
+## Technical project report · 30 December 2026
+
+- Added the [technical report](docs/SPEND_IT_RIGHT_REPORT.md) with two Mermaid diagrams and a walkthrough of all 25 screens. It separates synthetic validation, demo benchmarks, loopback staging and external acceptance. No runtime behavior changed.
+- The draft audit checked 64 local references, the four-role route matrix, numeric tables, test records and requested wording. The report uses recorded application results. No new application or provider run was needed.
+- Mid-tier undercoverage, sparse spike detection and the offline oracle’s advantage remain open. Preserve the synthetic diagnostics before evaluating the official CSV. Provider approvals and merchant checkout validation are still pending.
+
+## Application commit readiness · 30 December 2026
+
+- All 175 Python tests passed with integration and Neo4j enabled. All 84 frontend tests passed. Ruff, ESLint, Prettier, the frontend production build, Compose configuration and Git whitespace checks passed. The candidate file scan found no live secrets or generated build artifacts.
+- No failing application checks. The demo backend uses `spend_it_right_demo` at `011_internal_verifiers`. The separate host database `spend_it_right` remains at `010_operations`. With PostgreSQL running, run `.\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head` before using that database with the updated backend. The checks left the application databases at their existing revisions and returned the test services to their stopped state.
+- Local and remote main matched at `a6dd3d6`. Nothing was staged, committed or pushed. Next, stage the application changes including the new migration `backend/migrations/versions/011_internal_verifiers.py` and test helper `tests/backend/accounts.py`. Keep recording work separate.
+
+## Demo close-ups · 30 December 2026
+
+- **Completed.** The recording director now zooms in on the Trend Explorer forecast, Knowledge Graph canvas and topic node, Spending Planner slider, TrustGate final decision panel and AI Copilot. CSS transforms ease in over 420 ms, hold at 1.35× for about 2.5 seconds and ease back over 420 ms. Controls remain interactive. The camera adjusts near viewport edges to keep the target visible.
+- **Scope.** The effect runs only in the director’s Chromium session. The website and recovered MP4 are unchanged. Reduced motion disables the effect. Use `--no-zoom` with `--recordly` when using Recordly’s camera effects, or with `--auto-mp4` or `--dry-run` to disable close-ups.
+- **Verification.** All 22 dry-run scenes across four roles and all five recorder tests passed locally. Chromium checked magnification, timing, centered alignment, slider input, chapter label stability, Copilot bounds, cleanup after an interruption and reduced motion. Python compilation and Ruff passed. No live Copilot message was sent.
+- **Pending.** No known failures in local checks. A new capture is needed to show the transitions in an exported video. Offline muxing reuses existing frames. The recovered video remains the current export per the local-only verification request.
+
+## Demo video recovery · 29 December 2026
+
+- **Recovered.** `python scripts/record_demo_tour.py --mux-only` exited 0 and produced `demo_output/spend_it_right_full_demo.mp4` from the original 1920×1080 WebM, 22 matching cached narration clips and word timings. FFprobe reported 296.567 seconds, H.264 video, AAC audio and selectable subtitles. FFmpeg decoded the entire video and audio without errors. The original WebM and MP3s remain intact.
+- **Root cause and fix.** Calling `page.video.path()` after the Playwright event loop stopped reproduced the reported error. The director now retains the video handle, saves the scene timings, closes the browser context, resolves the path while Playwright is running and then closes the browser. Failures report the stage and redact sensitive details. The MP4 is verified before replacing an existing export.
+- **Recovery runbook.** Run `python scripts/record_demo_tour.py --mux-only` from the repository root to use the newest available capture, or add `--webm "path/to/capture.webm"` to select one. This does not sign in, call Copilot or synthesize audio. New captures store `capture.json` alongside the WebM. The original run lacked saved scene timings, so recovery reconstructed them from 296.544 seconds of narration against a 296.640-second recording. Legacy recovery rejects a mismatch of one second or more.
+- **Verification.** All 22 dry-run scenes and all four sign-ins and logouts passed. The Agency chapter recognizes the existing demo review and accepted sample without duplicating those actions. All four local recorder tests passed via `python -m unittest -v scripts.test_record_demo_tour`, including a real temporary Chromium recording and offline export. Python compilation and Ruff checks passed.
+- **Limitations and next step.** A new live `--auto-mp4` run was blocked by automatic approval review because of authenticated context sent to Groq and demo state changes. The user chose local verification only. A fresh full live exit code remains unverified. The recovered export is ready for playback. Use offline recovery if another export is needed.
+
+## Four-role demo director · 29 December 2026
+
+- **Completed.** The public intro and all four role chapters are mandatory in `scripts/demo_storyboard.json` and `scripts/record_demo_tour.py`. The director checks real browser logins, email, role, Demo Seed provenance, routes, controls and logout. It rejects missing chapters, login names or credentials. The four marked local demo passwords were rotated together with permission. The shared value lives only in ignored `backend/.env`. No sample records were reseeded.
+- **Verified.** `python scripts/record_demo_tour.py --dry-run` passed all 22 scenes. The app returned BRAND for brand.demo, AGENCY for agency.demo, INFLUENCER for creator.demo and ADMIN for admin.master, all at `@spenditright.example`. No headless demo sessions remained. Backend and ML passed 175 tests. Frontend passed 84 with integration enabled. Python compilation, Ruff, missing-credential and missing-chapter checks passed.
+- **Walkthrough decisions.** Marketplace appears in the creator chapter. The graph follows PulseCast through real demo posts and a shared topic. The headset planner recalculates from ₹10,00,000 to ₹6,00,000 and cancels the approval dialog. The dry run opens Copilot without sending a prompt and checks review, sample and consent controls without saving changes.
+- **Media checks.** Edge TTS generated 22 tracks. The narration preview under `demo_output/narration_preview/` totals 296.544 seconds with 84 ordered subtitle cues. A temporary public clip verified 1920×1080 H.264, AAC and embedded subtitles. All media stays under ignored `demo_output/`. Actual recording timings include browser waits.
+- **Runbook.** From the project root, use Python with `python -m pip install -r scripts/requirements-demo.txt`, `python -m playwright install chromium` and FFmpeg with FFprobe. Start the seeded demo stack at `http://127.0.0.1:5173`. Run `python scripts/record_demo_tour.py --dry-run` before capture. Choose `python scripts/record_demo_tour.py --auto-mp4` or `python scripts/record_demo_tour.py --recordly`. Append `--no-tags` to hide chapter tags.
+- **Pending and known limits.** No outstanding dry-run failures. Full capture and Recordly playback remain untested. Recording sends a live Copilot question, changes the pending keyboard certification to Not Completed, accepts the headset sample and revokes then restores an existing demo audience grant. Repeating a capture requires those starting conditions again. Edge TTS connectivity was intermittent and retries succeeded. Next, run the chosen capture mode and review the resulting timing and consent restoration.
+
 ## Landing page card alignment · 29 December 2026
 
 - Restored the three-column desktop layout for Intelligence Stack and Platform Modules. Signup has its own two-column rule. The existing mobile breakpoint still stacks cards.
