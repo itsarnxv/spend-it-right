@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Building2,
   Clapperboard,
-  Handshake,
   ShieldCheck,
   Menu,
   X,
@@ -33,12 +32,6 @@ export const roles = [
     role: "INFLUENCER",
     icon: Clapperboard,
     copy: "Show your reach, discover verified products and manage collaborations.",
-  },
-  {
-    name: "Agency",
-    role: "AGENCY",
-    icon: Handshake,
-    copy: "Manage client brands, coordinate creators and track commissions.",
   },
 ] as const;
 const agents = [
@@ -73,7 +66,7 @@ const steps = [
 const questions = [
   [
     "How does TrustGate verify products?",
-    "An assistant checks documents against claims. An administrator reviews the evidence and records seven individual checks. The passport lists limitations, including any tests that were never performed.",
+    "An assistant checks documents against claims. An internal reviewer checks the evidence and records seven individual checks. The passport lists limitations, including any tests that were never performed.",
   ],
   [
     "Why use ML + OR-Tools instead of an LLM?",
@@ -140,7 +133,7 @@ export function Landing() {
                   {roles.map(({ name, role, icon: Icon }) => (
                     <Link onClick={close} key={role} to={user ? start : "/register?role=" + role}>
                       <Icon size={18} />
-                      For {name === "Agency" ? "Agencies" : name + "s"}
+                      For {name}s
                     </Link>
                   ))}
                 </div>
@@ -327,7 +320,7 @@ export function Landing() {
                     src="/images/creators.png"
                     alt="A podcaster, a photographer and a fitness creator"
                   />
-                  Creators &amp; Agencies // Trusted Marketplace
+                  Creators // Trusted Marketplace
                 </b>
               </article>
             </div>

@@ -30,7 +30,7 @@ from backend.app.services.authentication.accounts import PROFILES
 from backend.app.services.campaigns import connected, grants
 from backend.app.services.creator_network import Search, directory, public_profile
 from backend.app.services.social import summary
-from backend.app.services.trustgate import listed
+from backend.app.services.trustgate import internal_reviewer, listed
 from backend.app.services.workspace_scope import campaign_scope, product_scope
 
 router = APIRouter(tags=["Workspace"])
@@ -69,7 +69,9 @@ async def access(
             ):
                 raise HTTPException(403, "Active consent required")
     if number in (16, 19) and object_id:
-        q = select(Product.id).where(Product.id == object_id, product_scope(user))
+        q = select(Product.id).where(Product.id == object_id)
+        if number != 16 or not await internal_reviewer(db, user):
+            q = q.where(product_scope(user))
         if number == 19:
             q = q.where(listed())
         if not await db.scalar(q):

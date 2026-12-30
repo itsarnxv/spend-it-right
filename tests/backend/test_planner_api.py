@@ -12,6 +12,7 @@ from backend.app.services import planner
 from ml_engine.planner.catalog import RateCards
 from ml_engine.planner.explainer import Optimize
 from ml_engine.planner.tune_weights import publish
+from tests.backend.accounts import create_officer
 
 BASE = "/api/v1/planner"
 BODY = {
@@ -22,7 +23,11 @@ BODY = {
 
 def login(client, role="BRAND"):
     creds = {"email": f"{uuid4().hex}@example.com", "password": secrets.token_urlsafe(24)}
-    registration = client.post("/api/v1/auth/register", json={**creds, "role": role})
+    registration = (
+        create_officer(client, creds)
+        if role == "AGENCY"
+        else client.post("/api/v1/auth/register", json={**creds, "role": role})
+    )
     assert registration.status_code == 201
     response = client.post("/api/v1/auth/login", json=creds)
     assert response.status_code == 200

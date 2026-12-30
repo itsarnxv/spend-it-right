@@ -146,8 +146,8 @@ See the [intelligence guide](INTELLIGENCE.md) for evidence and refresh rules.
 
 Accepted in Prompt 08. Keep the requested revision ID `003_trustgate_agency`
 as the child of `004_intelligence`. Scope delegation by brand and campaign.
-Keep uploaded evidence encrypted and restrict downloads to administrators.
-Automated screening can flag gaps. An administrator must review the
+Keep uploaded evidence encrypted and restrict downloads to independent internal reviewers.
+Automated screening can flag gaps. An administrator or provisioned verification officer must review the
 evidence and explicitly grant a dated approval. Recheck eligibility when
 listing, applying, requesting a sample and dispatching it.
 

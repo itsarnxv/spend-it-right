@@ -38,6 +38,7 @@ from backend.scripts.create_admin import provision
 from ml_engine.agents.influencer_intel.model import adjustment, consistency
 from ml_engine.counterfactual.engine import budget_regret_score, fatigue, hindsight
 from ml_engine.planner.optimizer import Candidate
+from tests.backend.accounts import create_officer
 from workers.tasks.intelligence_cycle import run_cycle
 
 
@@ -94,7 +95,9 @@ def signed_key(monkeypatch):
 
 def actor(client, role):
     fields = {"email": uuid4().hex + "@example.com", "password": secrets.token_urlsafe(24)}
-    if role == "ADMIN":
+    if role == "AGENCY":
+        assert create_officer(client, fields).status_code == 201
+    elif role == "ADMIN":
         asyncio.run(provision(NewAccount(**fields)))
     else:
         assert (

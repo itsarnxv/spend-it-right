@@ -248,6 +248,7 @@ coverage/
 !**/data/README.md
 !ml_engine/data/*.py
 datasets/
+demo_output/
 artifacts/
 checkpoints/
 ml_engine/models/
@@ -291,3 +292,7 @@ saved_models/
 *.jsonl.gz
 *.tar.gz
 *.zip
+
+backend/.env.cloud
+.vercel/
+.railway/

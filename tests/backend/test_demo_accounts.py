@@ -1,5 +1,7 @@
 import asyncio
 import string
+from datetime import UTC, datetime
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select
@@ -73,6 +75,50 @@ def migrated_url(campaign_database):
 
 
 @pytest.mark.integration
+def test_fresh_showcase_shipments(migrated_url, monkeypatch):
+    from backend.app.models import CreatorProfile
+    from backend.scripts.showcase_workspace import products, samples
+
+    url = make_url(migrated_url)
+    monkeypatch.setattr(demo, "DEMO_DATABASE", url.database)
+    monkeypatch.delenv("DEMO_MASTER_PASSWORD", raising=False)
+    roles = asyncio.run(demo.run(url, demo.master_password()))
+
+    async def check():
+        engine = database.database_engine(url)
+        try:
+            async with AsyncSession(engine) as db:
+                ids = [roles[Role.INFLUENCER], *(uuid4() for _ in range(4))]
+                creator = await db.get(User, ids[0])
+                for uid in ids[1:]:
+                    db.add(
+                        User(
+                            id=uid,
+                            role=Role.INFLUENCER,
+                            email=f"{uid}@example.com",
+                            password_hash=creator.password_hash,
+                        )
+                    )
+                await db.flush()
+                db.add_all(CreatorProfile(id=uid) for uid in ids[1:])
+                await products(db, roles, datetime.now(UTC), reset=True)
+                for _ in range(2):
+                    await samples(db, roles, ids, reset=True)
+                    assert sorted(await db.scalars(select(SampleShipment.status))) == [
+                        "APPROVED",
+                        "RECEIVED",
+                        "REQUESTED",
+                        "SHIPPED",
+                        "TESTED",
+                        "TESTED",
+                    ]
+        finally:
+            await engine.dispose()
+
+    asyncio.run(check())
+
+
+@pytest.mark.integration
 def test_demo_idempotency_and_login(client, migrated_url, monkeypatch):
     url = make_url(migrated_url)
     monkeypatch.delenv("DEMO_MASTER_PASSWORD", raising=False)
@@ -107,6 +153,9 @@ def test_demo_idempotency_and_login(client, migrated_url, monkeypatch):
                 assert not passport["accounts"] and not passport["influencer_intel"]
                 assert app.get("/api/v1/admin/operations", headers=headers).status_code == 403
             elif role == Role.AGENCY:
+                alias = login(app, dict(email="agency.demo@spenditright.local", password=password))
+                assert get("users/me", alias)["id"] == get("users/me")["id"]
+                assert get("trustgate/" + str(demo.PRODUCT))["can_review"]
                 engagement = get("agency/engagements")[0]
                 assert get(f"agency/engagements/{engagement['id']}/applications")[0]["shortlisted"]
             else:

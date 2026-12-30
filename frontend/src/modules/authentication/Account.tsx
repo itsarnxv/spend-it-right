@@ -236,6 +236,12 @@ export function Account() {
         </button>
         {!forgot && (!signup || !import.meta.env.VITE_GOOGLE_CLIENT_ID) && <GoogleButton />}
       </form>
+      {!forgot && (
+        <p className="staff-note">
+          Company verification staff &amp; administrators sign in using internally provisioned
+          credentials.
+        </p>
+      )}
       <p>
         {signup ? "Already registered? " : forgot ? "" : "New here? "}
         <Link to={signup || forgot ? "/login" : "/onboarding/role"}>

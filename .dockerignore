@@ -10,3 +10,17 @@
 !ml_engine/**/*.py
 !workers/**/*.py
 !docs/RBAC_MATRIX.md
+!artifacts/trend_scout/DEMO_SEED.json
+!artifacts/influencer_intel/DEMO_SEED.json
+!artifacts/campaign_auditor/DEMO_SEED.json
+!artifacts/planner/DEMO_SEED.json
+.git
+.venv
+frontend
+**/node_modules
+demo_output
+output
+**/*.env
+**/*.env.*
+**/__pycache__
+**/tests

@@ -12,6 +12,7 @@ import Submission from "../../src/modules/trustgate/Submission";
 
 const item = { product_id: "fixture", name: "Test item", category: "Test", status: "HUMAN_REVIEW" };
 const dossier = {
+  can_review: true,
   ...item,
   checks: Object.keys(checks).map((check_type, i) => ({
     check_type,
@@ -102,7 +103,7 @@ it("isolates unpaid reviews and disclosed paid posts across tabs", async () => {
   expect(screen.queryByText("Review only")).toBeNull();
 });
 it.each(["BRAND", "AGENCY", "ADMIN"] as const)(
-  "limits manual decisions in the %s view even with a full dossier",
+  "checks reviewer role in the %s view even with a full dossier",
   async (role) => {
     vi.stubGlobal("fetch", async (path: string) =>
       Response.json(path.includes("?") ? [item] : dossier),
@@ -115,10 +116,23 @@ it.each(["BRAND", "AGENCY", "ADMIN"] as const)(
       "Reject",
       "Request missing information",
     ]) {
-      expect(Boolean(screen.queryByText(text))).toBe(role === "ADMIN");
+      expect(Boolean(screen.queryByText(text))).toBe(role !== "BRAND");
     }
   },
 );
+it.each(["ADMIN", "AGENCY"] as const)("hides review controls for a conflicted %s", async (role) => {
+  vi.stubGlobal("fetch", async (path: string) =>
+    Response.json(
+      path.includes("?")
+        ? [item]
+        : { ...dossier, can_review: false, review_conflict: true, product: undefined },
+    ),
+  );
+  mount(<ReviewCenter />, role);
+  await screen.findByText(/Conflict of interest/);
+  expect(screen.queryByText("Save check")).toBeNull();
+  expect(screen.queryByText("Approve with limitations")).toBeNull();
+});
 it.each(["ADMIN", "BRAND", "AGENCY", "INFLUENCER"] as const)(
   "keeps the %s sample record beside tracking with role-specific actions",
   async (role) => {

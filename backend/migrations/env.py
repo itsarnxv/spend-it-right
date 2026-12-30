@@ -3,11 +3,10 @@ import asyncio
 from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from backend.app import models  # noqa: F401
 from backend.app.config import Settings
-from backend.app.database import Base
+from backend.app.database import Base, database_engine
 from backend.app.models import (  # noqa: F401
     benchmarks,
     campaigns,
@@ -32,7 +31,7 @@ def migrate(connection: Connection | None = None) -> None:
 
 
 async def online() -> None:
-    engine = create_async_engine(url, poolclass=pool.NullPool, hide_parameters=True)
+    engine = database_engine(url, poolclass=pool.NullPool)
     try:
         async with engine.connect() as connection:
             await connection.run_sync(migrate)

@@ -8,7 +8,7 @@ See the [demo and audit guide](DEMO_RUNBOOK.md) for the competition walkthrough.
 ## Sign-in and onboarding
 
 Use Get Started to choose a role. Direct links to registration can pass
-`?role=BRAND`, `?role=INFLUENCER` or `?role=AGENCY`. The server assigns the
+`?role=BRAND` or `?role=INFLUENCER`. The server assigns the
 role during registration. The account type selector cannot elevate an
 existing user. Administrators use the internal CLI and the regular login.
 Passwords require at least 12 characters. Enter a current authenticator
@@ -58,7 +58,7 @@ for posts published in the selected window, and currently verified
 opportunities. The daily chart omits dates without observations.
 Settings, page navigation and JSON data use the session role. A direct
 object URL additionally checks `GET /api/v1/screens/{number}?object_id=…`.
-Individual APIs recheck access. Product review mutations are admin-only.
+Individual APIs recheck access. Product review requires an independent administrator or provisioned verification officer.
 Creator report responses include only the requesting creator's attribution.
 
 ## Intelligence screens
@@ -122,8 +122,8 @@ the type selected when attaching it. Files are submitted on confirmation.
 Unsaved form changes are lost on reload.
 
 Use the [Verification Center](http://127.0.0.1:5173/trustgate/review)
-to select a product and inspect each of the seven checks. Administrators
-can record decisions and ask for missing evidence. Brands and active
+to select a product and inspect each of the seven checks. Administrators and internally provisioned Agency employees
+can record decisions on independent products and ask for missing evidence. Brands and active
 partners can follow an open request in the history to send a response.
 The public passport link opens without sign-in. Expand a reference to
 inspect its document type and identifier.

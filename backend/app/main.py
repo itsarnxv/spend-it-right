@@ -2,9 +2,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from .api.v1.admin.benchmarks import router as benchmark_router
 from .api.v1.agency import router as agency_router
@@ -26,29 +26,42 @@ from .api.v1.tracking import router as tracking_router
 from .api.v1.trend_scout import router as trend_scout_router
 from .api.v1.trustgate import router as trustgate_router
 from .api.v1.users.routes import router as users_router
-from .config import SecuritySettings, Settings
-from .health import router
+from .config import SecuritySettings, Settings, WebSettings
+from .database import database_engine
+from .health import liveness, router
 from .services.authentication.email import DisabledEmail, EmailAdapter
 
 
 def create_app(settings: Settings | None = None, *, email: EmailAdapter | None = None) -> FastAPI:
+    origins = (settings or WebSettings()).origins
+
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         config = settings or Settings()
         security = SecuritySettings()
-        engine = create_async_engine(config.database_url, pool_pre_ping=True, hide_parameters=True)
+        engine = database_engine(config.database_url)
         try:
             async with Redis.from_url(config.redis_url) as redis:
                 yield {
                     "db": engine,
                     "redis": redis,
                     "security": security,
+                    "allowed_origins": origins,
                     "email": email or DisabledEmail(),
                 }
         finally:
             await engine.dispose()
 
     api = FastAPI(title="Spend It Right", version="0.1.0", lifespan=lifespan)
+    api.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
+        expose_headers=["Content-Disposition", "Retry-After"],
+    )
+    api.get("/health")(liveness)
     api.include_router(router, prefix="/api/v1")
     api.include_router(copilot_router, prefix="/api/v1")
     api.include_router(auth_router, prefix="/api/v1")
@@ -78,10 +91,14 @@ def create_app(settings: Settings | None = None, *, email: EmailAdapter | None =
             request.url.path == "/api/v1/auth/register"
             and isinstance(exc.body, dict)
             and isinstance(exc.body.get("role"), str)
-            and exc.body["role"].strip().upper() == "ADMIN"
+            and exc.body["role"].strip().upper() in {"ADMIN", "AGENCY"}
         ):
             return JSONResponse(
-                {"detail": "Administrators must be provisioned by CLI"}, status_code=403
+                {
+                    "detail": "Agency and Admin accounts are internal company roles "
+                    "and must be provisioned by an administrator."
+                },
+                status_code=403,
             )
         return JSONResponse({"detail": "Invalid request"}, status_code=422)
 

@@ -1,4 +1,5 @@
 import DemoProduct from "./components/DemoProduct";
+import { apiOrigin } from "./services/origin";
 import { pretty, formatDate as date } from "./services/format";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
@@ -39,7 +40,10 @@ export type Review = {
 };
 
 async function read<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch("/api/v1/products/" + path, { signal, cache: "no-store" });
+  const response = await fetch(apiOrigin + "/api/v1/products/" + path, {
+    signal,
+    cache: "no-store",
+  });
   if (!response.ok) throw new RequestError(response.status);
   return response.json();
 }

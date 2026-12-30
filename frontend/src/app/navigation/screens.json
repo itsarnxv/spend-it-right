@@ -15,13 +15,13 @@
     "number": 2,
     "name": "Registration & Login",
     "path": "/register",
-    "roles": ["BRAND", "INFLUENCER", "AGENCY"]
+    "roles": ["BRAND", "INFLUENCER"]
   },
   {
     "number": 3,
     "name": "Account Type Selection",
     "path": "/onboarding/role",
-    "roles": ["BRAND", "INFLUENCER", "AGENCY"]
+    "roles": ["BRAND", "INFLUENCER"]
   },
   {
     "number": 4,

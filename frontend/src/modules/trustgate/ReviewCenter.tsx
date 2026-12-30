@@ -32,6 +32,7 @@ type EventRow = {
   action: string;
   created_at: string;
   actor_id?: string;
+  actor_role?: string;
   details: {
     reviewer_notes?: string;
     check_type?: string;
@@ -42,6 +43,8 @@ type EventRow = {
   };
 };
 type RecordData = {
+  can_review: boolean;
+  review_conflict?: boolean;
   name?: string;
   status: string;
   checks: Check[];
@@ -410,15 +413,15 @@ function Controls({
     </fieldset>
   );
 }
-function HistoryLog({ data, id, admin }: { data: RecordData; id: string; admin: boolean }) {
+function HistoryLog({ data, id, canReply }: { data: RecordData; id: string; canReply: boolean }) {
   return (
     <Panel title="Decision history">
       <small>Append-only · Latest first</small>
       <div className="bento-list">
-        {data.history.map(({ action, actor_id, created_at, details, id: key }, i) => {
+        {data.history.map(({ action, actor_id, actor_role, created_at, details, id: key }, i) => {
           const kind = details.check_type;
           const open =
-            !admin &&
+            canReply &&
             action === "information.requested" &&
             data.status === "HUMAN_REVIEW" &&
             data.checks.some((c) => c.check_type === kind && c.status === "IN_REVIEW") &&
@@ -437,6 +440,7 @@ function HistoryLog({ data, id, admin }: { data: RecordData; id: string; admin: 
                 </b>
                 <small>
                   {date(created_at, true)}
+                  {actor_role && " \u00b7 " + pretty(actor_role)}
                   {actor_id && " · " + actor_id}
                 </small>
                 <div>
@@ -468,7 +472,7 @@ function HistoryLog({ data, id, admin }: { data: RecordData; id: string; admin: 
   );
 }
 function Detail({ item, refresh }: { item: Item; refresh: () => Promise<unknown> }) {
-  const admin = useAuth().user?.role === "ADMIN",
+  const role = useAuth().user?.role,
     id = item.product_id,
     path = "/trustgate/" + encodeURIComponent(id);
   const q = useResource<RecordData>(path);
@@ -477,6 +481,7 @@ function Detail({ item, refresh }: { item: Item; refresh: () => Promise<unknown>
   if (q.isPending) return <Loading />;
   if (q.isError) return <Failure retry={q.refetch} />;
   const data = q.data,
+    canReview = (role === "ADMIN" || role === "AGENCY") && data.can_review,
     check = data.checks.find((c) => c.check_type === selected) ?? data.checks[0];
   return (
     <>
@@ -507,7 +512,7 @@ function Detail({ item, refresh }: { item: Item; refresh: () => Promise<unknown>
         ))}
       </div>
       {saved && <p role="status">Review record saved.</p>}
-      {admin && data.product ? (
+      {canReview && data.product ? (
         <Controls
           key={selected + data.history[0]?.id}
           data={data}
@@ -524,7 +529,9 @@ function Detail({ item, refresh }: { item: Item; refresh: () => Promise<unknown>
           <Panel title={checks[check.check_type]}>
             <State value={check.status} />
             <p className="sub">
-              Read-only access. An administrator records verification decisions.
+              {data.review_conflict
+                ? "Conflict of interest. Another reviewer must verify this product."
+                : "Read-only access. An internal reviewer records verification decisions."}
             </p>
             {check.evidence_refs.map((r) => (
               <small key={r}>Evidence · {r}</small>
@@ -532,7 +539,7 @@ function Detail({ item, refresh }: { item: Item; refresh: () => Promise<unknown>
           </Panel>
         </div>
       )}
-      {admin && data.product && (
+      {canReview && data.product && (
         <>
           {!!data.issues?.length && (
             <Panel title="Reported issues">
@@ -558,14 +565,7 @@ function Detail({ item, refresh }: { item: Item; refresh: () => Promise<unknown>
           )}
         </>
       )}
-      {!admin && data.product ? (
-        <div className="bento-row">
-          <SubmittedDetails data={data} />
-          <HistoryLog data={data} id={id} admin={false} />
-        </div>
-      ) : (
-        <HistoryLog data={data} id={id} admin={admin} />
-      )}
+      <HistoryLog data={data} id={id} canReply={!canReview && role !== "ADMIN"} />
     </>
   );
 }

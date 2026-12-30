@@ -118,7 +118,7 @@ async def products(db, roles, now, reset):
         ):
             raise ValueError("Unmarked product or unexpected owner")
         if not p:
-            p = Product(id=pid, brand_id=brand, campaign_id=cid)
+            p = Product(id=pid, brand_id=brand, campaign_id=cid, submitted_by_user_id=brand)
             db.add(p)
         elif p.name == name and not reset:
             result.append(p)
@@ -439,7 +439,8 @@ async def samples(db, roles, ids, reset):
                 campaign_id=(await db.get(Product, pid)).campaign_id,
             )
             db.add(sample)
-        if reset and state != "TESTED":
+        # New shipments have no reviews. A query here would flush them before status is set.
+        elif reset and state != "TESTED":
             review = await db.scalar(
                 select(CreatorTruthReview).where(CreatorTruthReview.sample_shipment_id == sample.id)
             )

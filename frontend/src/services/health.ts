@@ -1,3 +1,5 @@
+import { apiOrigin } from "./origin";
+
 type Check = "ok" | "unavailable";
 export type Health = {
   status: "healthy" | "degraded";
@@ -5,7 +7,7 @@ export type Health = {
   redis: Check;
 };
 
-export const endpoint = "/api/v1/health";
+export const endpoint = apiOrigin + "/api/v1/health";
 
 function isCheck(value: unknown): value is Check {
   return value === "ok" || value === "unavailable";

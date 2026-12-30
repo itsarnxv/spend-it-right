@@ -36,13 +36,18 @@ class NewAccount(EmailInput):
 
 
 class Registration(NewAccount):
-    role: Literal["BRAND", "INFLUENCER", "AGENCY"]
+    role: Literal["BRAND", "INFLUENCER"]
 
 
 Code = Annotated[str, StringConstraints(pattern=r"^[0-9]{6}$")]
 
 
+DEMO_AGENCY_ALIAS = "agency.demo@spenditright.local"
+DEMO_AGENCY_EMAIL = "agency.demo@spenditright.example"
+
+
 class Login(EmailInput):
+    email: EmailStr | Literal[DEMO_AGENCY_ALIAS]
     password: SecretStr = Field(min_length=1, max_length=128)
     totp_code: Code | None = None
 

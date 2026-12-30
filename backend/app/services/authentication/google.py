@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 
 from backend.app.core.permissions import unauthorized
 from backend.app.schemas.auth import Code, StrictBody
-from backend.app.services.authentication.sessions import cookie_secure
+from backend.app.services.authentication.sessions import cookie_secure, same_site
 
 KEYS = jwt.PyJWKClient("https://www.googleapis.com/oauth2/v3/certs", timeout=5)
 COOKIE = "sir_google_challenge"
@@ -44,7 +44,7 @@ async def challenge(request: Request, response: Response):
         path="/api/v1/auth/google",
         secure=cookie_secure(request),
         httponly=True,
-        samesite="strict",
+        samesite=same_site(request),
     )
     return {"client_id": client, "nonce": nonce}
 

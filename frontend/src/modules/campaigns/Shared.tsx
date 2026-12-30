@@ -127,7 +127,7 @@ export function Journey({ stage, blocker }: { stage: number; blocker?: string })
   const [detail, show] = useState<number | null>(null);
   const hints = [
     "Submit a product with supporting documents in TrustGate.",
-    "An administrator must verify the product before you can create a campaign.",
+    "An internal reviewer must verify the product before you can create a campaign.",
     "Match eligible creators and approve the spending plan before activation.",
     "Collect published post links and confirm advertising disclosures.",
     "Review views, clicks and ripple evidence in Monitoring.",

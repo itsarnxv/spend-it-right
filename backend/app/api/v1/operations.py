@@ -8,7 +8,7 @@ from uuid import UUID
 from arq.connections import ArqRedis
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from neo4j.exceptions import DriverError, Neo4jError
-from pydantic import Field
+from pydantic import Field, SecretStr, field_validator
 from redis.exceptions import RedisError
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -24,6 +24,7 @@ from backend.app.database import DB
 from backend.app.graph import repository
 from backend.app.health import check_postgres, probe
 from backend.app.models import (
+    AgencyProfile,
     ConsentPermission,
     ConsentRequest,
     Role,
@@ -35,9 +36,14 @@ from backend.app.models import (
 )
 from backend.app.models.benchmarks import BenchmarkDataset
 from backend.app.models.intelligence import IntelligenceRun, PredictionDelta
-from backend.app.schemas.auth import StrictBody
+from backend.app.schemas.auth import EmailInput, StrictBody
 from backend.app.services import telemetry
-from backend.app.services.authentication.accounts import PROFILES, audit
+from backend.app.services.authentication.accounts import (
+    PROFILES,
+    DuplicateEmail,
+    audit,
+    create_user,
+)
 from ml_engine.data.splits import Source
 
 router = APIRouter(tags=["Operations"], dependencies=[Depends(same_origin)])
@@ -234,6 +240,71 @@ def description(profile):
     )
 
 
+class ProvisionAgency(EmailInput):
+    full_name: str = Field(min_length=1, max_length=160, pattern=r"\S")
+    employee_department: str | None = Field(
+        default=None, min_length=1, max_length=120, pattern=r"\S"
+    )
+    temporary_password: SecretStr = Field(min_length=12, max_length=128)
+
+    @field_validator("temporary_password")
+    @classmethod
+    def strength(cls, value: SecretStr) -> SecretStr:
+        raw = value.get_secret_value()
+        if not (
+            any(c.isupper() for c in raw)
+            and any(c.islower() for c in raw)
+            and any(c.isdigit() for c in raw)
+            and any(not c.isalnum() and not c.isspace() for c in raw)
+        ):
+            raise ValueError("Include upper and lower case, a digit and a symbol")
+        return value
+
+
+def staff_summary(user, profile):
+    return dict(
+        id=user.id,
+        email=user.email,
+        role=user.role,
+        active=user.is_active,
+        full_name=profile.employee_name,
+        employee_department=profile.employee_department,
+        provisioned_at=profile.provisioned_at,
+    )
+
+
+@router.post("/admin/provision-agency", status_code=201)
+async def provision_agency(body: ProvisionAgency, actor: Admin, db: DB):
+    try:
+        user = await create_user(
+            db, body.email, body.temporary_password.get_secret_value(), Role.AGENCY, commit=False
+        )
+    except DuplicateEmail:
+        raise HTTPException(409, "Email already registered") from None
+    profile = await db.get(AgencyProfile, user.id)
+    profile.employee_name = body.full_name.strip()
+    profile.employee_department = (
+        body.employee_department.strip() if body.employee_department else None
+    )
+    profile.provisioned_at = datetime.now(UTC)
+    profile.services = ["Product verification", "Sample coordination"]
+    user.preferences = {"name": profile.employee_name}
+    audit(db, actor.user.id, "admin.provisioned_agency", "user", user.id)
+    await db.commit()
+    return staff_summary(user, profile)
+
+
+@router.get("/admin/agencies")
+async def list_staff(actor: Admin, db: DB):
+    rows = await db.execute(
+        select(User, AgencyProfile)
+        .join(AgencyProfile, AgencyProfile.id == User.id)
+        .where(User.role == Role.AGENCY, AgencyProfile.provisioned_at.is_not(None))
+        .order_by(AgencyProfile.provisioned_at.desc(), User.id)
+    )
+    return [staff_summary(user, profile) for user, profile in rows]
+
+
 class Status(StrictBody):
     active: bool
 
@@ -244,10 +315,12 @@ class Review(StrictBody):
 
 
 class ChangeRole(StrictBody):
-    role: Literal["BRAND", "AGENCY", "INFLUENCER"]
+    role: Literal["BRAND", "INFLUENCER"]
 
 
 async def change_role(db, user, role):
+    if user.role == Role.AGENCY or role not in (Role.BRAND, Role.INFLUENCER):
+        raise HTTPException(403, "Internal roles require separate provisioning")
     # Never cascade-delete a profile with linked data.
     table = PROFILES[user.role]
     profile = await db.get(table, user.id, with_for_update=True)

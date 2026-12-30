@@ -16,10 +16,10 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 import httpx
 from sqlalchemy import select, text
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.engine import make_url
 
-from backend.app.config import IntelligenceSettings
-from backend.app.database import DEMO_DATABASE
+from backend.app.config import IntelligenceSettings, Settings
+from backend.app.database import DEMO_DATABASE, database_engine
 from backend.app.graph import PostgresGraphRepository, repository
 from backend.app.models import Post, Role, SecurityAuditLog, SocialAccount, Source, User
 from backend.app.models.intelligence import CampaignEvent, IntelligenceRun, PublicAdvertisement
@@ -322,13 +322,35 @@ async def refresh(db, now, ids, roles, items, live, run):
     return nodes, edges
 
 
+def showcase_url():
+    if os.getenv("SIR_CLOUD_DEMO") != "1":
+        return local_url()
+    target = make_url(Settings().database_url)
+    if not (
+        target.database == DEMO_DATABASE
+        and target.drivername == "postgresql+asyncpg"
+        and (target.host or "").endswith(".neon.tech")
+        and target.query.get("ssl") == "verify-full"
+        and set(target.query) <= {"ssl", "prepared_statement_cache_size"}
+    ):
+        raise ValueError("Cloud seeding requires a dedicated Neon demo database")
+    return target
+
+
 async def mirror(nodes, edges):
     from urllib.parse import urlsplit
 
     config = IntelligenceSettings(
         graph_backend="neo4j", graph_namespace="spend-it-right-showcase-v1"
     )
-    if urlsplit(config.neo4j_url).hostname not in {"localhost", "127.0.0.1", "::1"}:
+    addr = urlsplit(config.neo4j_url)
+    if os.getenv("SIR_CLOUD_DEMO") == "1":
+        if addr.scheme != "neo4j+s" or not (addr.hostname or "").endswith(".neo4j.io"):
+            raise ValueError("Expected encrypted Aura demo connection")
+        async with asyncio.timeout(90), repository(None, config) as graph:
+            await graph.upsert(nodes, edges)
+        return
+    if addr.hostname not in {"localhost", "127.0.0.1", "::1"}:
         return
     try:
         async with asyncio.timeout(6), repository(None, config) as graph:
@@ -339,7 +361,9 @@ async def mirror(nodes, edges):
 
 
 async def main(args):
-    engine = create_async_engine(local_url(), hide_parameters=True)
+    if os.getenv("SIR_CLOUD_DEMO") == "1" and not os.getenv("AES_256_TOKEN_KEY"):
+        raise ValueError("Supply the deployed encryption key in the cloud seed process")
+    engine = database_engine(showcase_url())
     try:
         async with scoped_session(engine, Source.DEMO_SEED) as db, db.begin():
             roles = await identify(db)

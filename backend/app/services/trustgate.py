@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from sqlalchemy import and_, func, select
 
 from backend.app.core.security import encrypt_field
-from backend.app.models import Role
+from backend.app.models import AgencyProfile, Role, TeamInvite
 from backend.app.models.trustgate import (
     AgencyEngagement,
     CheckStatus,
@@ -164,7 +164,7 @@ def record(db, user, p, action, **details):
             product_id=p.id,
             actor_id=user.id,
             action=action,
-            details=details,
+            details={**details, "actor_role": user.role.value},
             created_at=datetime.now(UTC),
         )
     )
@@ -214,6 +214,7 @@ async def submit(db, user, body, security):
         await partner(db, user, brand_id, campaign_id)
     p = Product(
         brand_id=brand_id,
+        submitted_by_user_id=user.id,
         campaign_id=campaign_id,
         status=ProductStatus.SUBMITTED,
         application_deadline=body.application_deadline,
@@ -296,13 +297,52 @@ def doc_ref(doc):
     return {"id": doc.id, "doc_type": doc.doc_type, "sha256_hash": doc.sha256_hash}
 
 
-def require_admin(user):
-    if user.role != Role.ADMIN or not user.is_active:
-        raise HTTPException(403, "Administrator review required")
+CONFLICT = "Conflict of interest: cannot verify your own organization's product."
 
 
-async def review(db, user, p, kind, body, *, request_info=False):
-    require_admin(user)
+async def internal_reviewer(db, user):
+    if not user.is_active:
+        return False
+    if user.role == Role.ADMIN:
+        return True
+    if user.role == Role.AGENCY:
+        profile = await db.get(AgencyProfile, user.id)
+        return profile is not None and profile.provisioned_at is not None
+    return False
+
+
+async def review_conflict(db, user, p):
+    # Brand profiles share the owning user's ID. Accepted team membership also
+    # links a staff account to an organization, unlike a client engagement.
+    if user.id in (p.submitted_by_user_id, p.brand_id):
+        return True
+    team = select(TeamInvite.id).where(
+        TeamInvite.owner_id == p.brand_id, TeamInvite.member_id == user.id, TeamInvite.accepted
+    )
+    uploaded = select(ProductEvidenceDocument.id).where(
+        ProductEvidenceDocument.product_id == p.id, ProductEvidenceDocument.uploaded_by == user.id
+    )
+    return await db.scalar(select(team.exists() | uploaded.exists()))
+
+
+async def require_reviewer(db, user, p, latest=None):
+    if not await internal_reviewer(db, user):
+        raise HTTPException(403, "Internal reviewer required")
+    if await review_conflict(db, user, p):
+        raise HTTPException(403, CONFLICT)
+    if latest is not None:
+        version = await db.scalar(
+            select(TrustEvent.id)
+            .where(TrustEvent.product_id == p.id)
+            .order_by(TrustEvent.created_at.desc(), TrustEvent.id)
+            .limit(1)
+        )
+        if version != latest:
+            raise HTTPException(409, "Review changed. Reload the dossier before saving.")
+
+
+async def review(db, user, p, kind, body, *, request_info=False, latest=None):
+    await require_reviewer(db, user, p, latest)
     docs = {d.id: d.doc_type for d in await evidence(db, p)}
     refs = set(body.evidence_refs_json)
     if refs - docs.keys():
@@ -336,8 +376,8 @@ async def review(db, user, p, kind, body, *, request_info=False):
     return {"check_type": kind, "status": row.status, "product_status": p.status}
 
 
-async def decide(db, user, p, body):
-    require_admin(user)
+async def decide(db, user, p, body, *, latest=None):
+    await require_reviewer(db, user, p, latest)
     now = datetime.now(UTC)
     if body.decision == APPROVED:
         records = await checks(db, p)

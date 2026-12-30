@@ -46,7 +46,7 @@ securely. A hash identifies submitted content and cannot prove authenticity.
 Use `product_photos` for up to four base64 JPEG or PNG files of at most
 2 MiB each. The server checks the signature and size. It never renders
 or executes the original bytes. The optional `image_url` is a separate
-public HTTPS marketplace image. Admins can download private photos and
+public HTTPS marketplace image. Independent internal reviewers can download private photos and
 unpaid review attachments at `GET /trustgate/{product_id}/attachments/{attachment_id}`.
 Downloads use a generic binary attachment. Use an isolated viewer.
 Production deployments still need malware scanning and retention controls.
@@ -61,7 +61,7 @@ physical testing is performed automatically.
 
 ## Human review and disclosure
 
-1. ADMIN opens `GET /trustgate` and `GET /trustgate/{product_id}`.
+1. An independent ADMIN or internally provisioned AGENCY officer opens `GET /trustgate` and `GET /trustgate/{product_id}`.
    The dossier includes all seven checks, document IDs, private notes,
    issue reports and supporting review links. Download original bytes with
    `GET /trustgate/{product_id}/evidence/{document_id}`. Treat uploaded
@@ -90,7 +90,7 @@ physical testing is performed automatically.
 
 ### Information requests and history
 
-An ADMIN posts `check_type` and a shareable `message` to
+An independent reviewer posts `check_type` and a shareable `message` to
 `/trustgate/{product_id}/requests`. This opens the check for review
 and withdraws any current approval. The owner or active campaign partner
 can respond once at `POST /products/{product_id}/supplements` with
@@ -100,7 +100,7 @@ of claims to specifications remains frozen.
 
 The dossier's `history` is newest first. Requests and responses are
 visible to authorized sellers. Private review notes and actor IDs are
-admin-only. Admin check, decision and request writes accept the latest
+restricted to independent reviewers. Reviewer check, decision and request writes accept the latest
 history ID as the `latest` query parameter. A 409 means the record may
 have changed. Reload before deciding. Historical audit entries predating
 this migration contain only the originally recorded action metadata.

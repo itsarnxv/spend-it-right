@@ -30,7 +30,9 @@ predictable. Use the request body editor for credentials, never query strings.
 
 | Method and path | Input and behavior |
 | --- | --- |
-| POST `/auth/register` | Send `email`, a 12–128 character `password`, and `role` set to BRAND, INFLUENCER or AGENCY. Returns the new user. |
+| POST `/auth/register` | Send `email`, a 12–128 character `password`, and `role` set to BRAND or INFLUENCER. AGENCY and ADMIN return 403. |
+| POST /admin/provision-agency | Admin only. Supply email, full_name, optional employee_department and temporary_password (12–128 characters including uppercase, lowercase, a digit and a symbol). Returns 201 and writes an audit event. |
+| GET /admin/agencies | Admin-only directory of internally provisioned verification officers. |
 | POST `/auth/login` | Send `email`, `password` and, if enabled, six-digit string `totp_code`. The response provides a bearer token and sets an HttpOnly cookie. |
 | POST `/auth/refresh` | Send the cookie with an empty body. Replace the access token and let the browser store the rotated cookie. Serialize refreshes across tabs. |
 | POST `/auth/logout` | Send the access token with an empty body. Revokes this session and clears the cookie. |

@@ -28,6 +28,8 @@ async def repository(db, config: IntelligenceSettings):
         config.neo4j_url,
         auth=(config.neo4j_user, config.neo4j_password.get_secret_value()),
         connection_timeout=5,
+        connection_acquisition_timeout=10,
+        max_connection_pool_size=4,
         max_transaction_retry_time=5,
     ) as driver:
         yield Neo4jGraphRepository(driver, config.graph_namespace)

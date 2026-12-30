@@ -59,7 +59,7 @@ async def check_state(provider, state):
                 type="http",
                 query_string=("state=" + token).encode(),
                 headers=[(b"cookie", f"sir_oauth_{provider}={binding}".encode())],
-                state={"redis": cache},
+                state={"redis": cache, "security": SimpleNamespace(environment="production")},
             )
         )
         try:

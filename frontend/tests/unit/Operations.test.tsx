@@ -16,26 +16,30 @@ function mount(node: ReactNode, role: Role, reply?: unknown) {
     "fetch",
     vi.fn(async (path: string) =>
       Response.json(
-        path.includes("ingest")
-          ? {
-              report: {
-                valid: false,
-                total_posts: 1,
-                unique_creators: 1,
-                duplicates_removed: 0,
-                noncompliant_creators: {},
-                errors: { minimum: { message: "At least 300 creators required", count: 1 } },
-              },
-            }
-          : (reply ?? {
-              account: user,
-              preferences: {},
-              profile: {},
-              history: [],
-              tickets: [],
-              social: [],
-              sync: [],
-            }),
+        path.endsWith("/admin/agencies")
+          ? [{ full_name: "Verifier One", email: "officer@example.com", active: true }]
+          : path.includes("/admin/users?")
+            ? { users: [], more: false }
+            : path.includes("ingest")
+              ? {
+                  report: {
+                    valid: false,
+                    total_posts: 1,
+                    unique_creators: 1,
+                    duplicates_removed: 0,
+                    noncompliant_creators: {},
+                    errors: { minimum: { message: "At least 300 creators required", count: 1 } },
+                  },
+                }
+              : (reply ?? {
+                  account: user,
+                  preferences: {},
+                  profile: {},
+                  history: [],
+                  tickets: [],
+                  social: [],
+                  sync: [],
+                }),
         { status: path.includes("ingest") ? 422 : 200 },
       ),
     ),
@@ -88,6 +92,37 @@ it("separates agent snapshots, coverage and approval policy", async () => {
   expect(screen.getAllByText("In band")).toHaveLength(2);
   for (const name of names) expect(screen.getByRole("heading", { name })).toBeTruthy();
   expect(screen.queryByRole("combobox", { name: "Benchmark source" })).toBeNull();
+});
+it.each(["ADMIN", "AGENCY"] as const)("limits staff provisioning in the %s view", async (role) => {
+  mount(<Admin />, role, {
+    health: {},
+    jobs: [],
+    sync: [],
+    integrations: {},
+    errors: [],
+    datasets: [],
+  });
+  fireEvent.click(await screen.findByText("Users"));
+  await screen.findByText("No matching accounts.");
+  if (role !== "ADMIN") {
+    expect(screen.queryByText(/Provision Company Verifier/)).toBeNull();
+    return;
+  }
+  screen.getByText("Provision Company Verifier / Agency");
+  await screen.findByText("Verifier One");
+  expect(screen.getByLabelText("Temporary password").getAttribute("type")).toBe("password");
+  fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "New Reviewer" } });
+  fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "new@example.com" } });
+  fireEvent.change(screen.getByLabelText("Temporary password"), {
+    target: { value: crypto.randomUUID() + "Aa7!" },
+  });
+  fireEvent.click(screen.getByText("Create verifier account"));
+  await screen.findByText(/Verifier account created/);
+  expect((screen.getByLabelText("Temporary password") as HTMLInputElement).value).toBe("");
+  expect(fetch).toHaveBeenCalledWith(
+    "/api/v1/admin/provision-agency",
+    expect.objectContaining({ method: "POST" }),
+  );
 });
 it("shows invalid CSV feedback and blocks import", async () => {
   mount(<Admin />, "ADMIN", {

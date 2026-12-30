@@ -21,8 +21,10 @@ from backend.app.core.security import (
     verify_password,
 )
 from backend.app.database import DB
-from backend.app.models import GoogleIdentity, RefreshToken, Role, User, UserSession
+from backend.app.models import GoogleIdentity, RefreshToken, Role, Source, User, UserSession
 from backend.app.schemas.auth import (
+    DEMO_AGENCY_ALIAS,
+    DEMO_AGENCY_EMAIL,
     EmailInput,
     Login,
     Registration,
@@ -53,11 +55,9 @@ router = APIRouter(
     dependencies=[public_screen(2, "/register")],
     status_code=201,
     response_model=UserView,
-    responses={403: {"description": "Administrative accounts require the CLI"}},
+    responses={403: {"description": "Internal roles require administrative provisioning"}},
 )
 async def register(payload: Registration, db: DB):
-    if payload.role not in {Role.BRAND, Role.INFLUENCER, Role.AGENCY}:
-        raise HTTPException(403, "Administrators must be provisioned by CLI")
     try:
         return await create_user(
             db, payload.email, payload.password.get_secret_value(), Role(payload.role)
@@ -68,7 +68,10 @@ async def register(payload: Registration, db: DB):
 
 @router.post("/login")
 async def login(payload: Login, request: Request, response: Response, db: DB) -> TokenResponse:
-    user = await db.scalar(select(User).where(User.email == payload.email).with_for_update())
+    email = payload.email
+    if email == DEMO_AGENCY_ALIAS and db.sync_session.post_source == Source.DEMO_SEED:
+        email = DEMO_AGENCY_EMAIL
+    user = await db.scalar(select(User).where(User.email == email).with_for_update())
     valid = await run_in_threadpool(
         verify_password,
         payload.password.get_secret_value(),

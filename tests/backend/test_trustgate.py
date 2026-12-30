@@ -13,19 +13,34 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
+from backend.app.config import Settings
+from backend.app.models import Role
 from backend.app.models.trustgate import CreatorTruthReview, Product, ProductEvidenceDocument
 from backend.app.schemas.auth import NewAccount
 from backend.app.schemas.trustgate import Submission, TruthReview
+from backend.app.services.authentication.accounts import create_user
 from backend.scripts.create_admin import provision
 
 BASE = "/api/v1"
 MARKET = "/marketplace/opportunities"
 
 
+async def legacy_agency(keys):
+    # Simulate an existing self-registered agency without provisioning provenance.
+    engine = create_async_engine(Settings().database_url, hide_parameters=True)
+    try:
+        async with AsyncSession(engine, expire_on_commit=False) as db:
+            await create_user(db, keys["email"], keys["password"], Role.AGENCY)
+    finally:
+        await engine.dispose()
+
+
 def account(client, role):
     keys = dict(email=f"{uuid4().hex}@example.com", password=secrets.token_urlsafe(24))
     if role == "ADMIN":
         asyncio.run(provision(NewAccount(**keys)))
+    elif role == "AGENCY":
+        asyncio.run(legacy_agency(keys))
     else:
         assert client.post(BASE + "/auth/register", json={**keys, "role": role}).status_code == 201
     response = client.post(BASE + "/auth/login", json=keys)
@@ -38,10 +53,14 @@ def api(client):
     roles = {r: account(client, r) for r in ("BRAND", "AGENCY", "INFLUENCER", "ADMIN")}
 
     def request(role, path, body=None, code=200, method=None):
+        if isinstance(role, dict):
+            headers = role
+        else:
+            headers = roles.get(role, {})
         response = client.request(
             method or ("POST" if body is not None else "GET"),
             BASE + path,
-            headers=roles.get(role, {}),
+            headers=headers,
             json=body,
         )
         assert response.status_code == code, (path, response.status_code, response.text[:200])
@@ -83,7 +102,7 @@ def review(doc, *claims):
     )
 
 
-def approve(api, submitted):
+def approve(api, submitted, role="ADMIN"):
     gate = "/trustgate/" + submitted["id"]
     business, spec = submitted["evidence_documents"]
     for check, payload in [
@@ -91,9 +110,122 @@ def approve(api, submitted):
         ("PRODUCT_DOCS", review(spec)),
         ("CLAIM_EVIDENCE", review(spec, "10 ml")),
     ]:
-        api("ADMIN", gate + "/checks/" + check, payload, method="PATCH")
-    api("ADMIN", gate + "/decision", verdict(-1), 422)
-    api("ADMIN", gate + "/decision", verdict())
+        api(role, gate + "/checks/" + check, payload, method="PATCH")
+    api(role, gate + "/decision", verdict(-1), 422)
+    api(role, gate + "/decision", verdict())
+
+
+@pytest.mark.integration
+def test_internal_officer_provision_and_review(api, client):
+    endpoint = "/admin/provision-agency"
+    body = dict(
+        email=f"{uuid4().hex}@example.com",
+        full_name="Internal Verifier",
+        employee_department="Testing",
+        temporary_password=secrets.token_urlsafe(18) + "Aa7!",
+    )
+    api(None, endpoint, body, 401)
+    for r in ("BRAND", "INFLUENCER", "AGENCY"):
+        api(r, endpoint, body, 403)
+        api(r, "/admin/agencies", code=403)
+    weak = api("ADMIN", endpoint, {**body, "temporary_password": "onlylowercaseletters"}, 422)
+    assert "onlylowercaseletters" not in str(weak)
+    officer = api("ADMIN", endpoint, body, 201)
+    assert officer["active"] and officer["role"] == "AGENCY"
+    assert "password" not in str(officer) and body["temporary_password"] not in str(officer)
+    assert officer in api("ADMIN", "/admin/agencies")
+    api("ADMIN", endpoint, body, 409)
+    admin_id = api("ADMIN", "/users/me")["id"]
+    logs = api("ADMIN", "/admin/operations")["logs"]
+    assert any(
+        row["actor_id"] == admin_id
+        and row["resource_id"] == officer["id"]
+        and row["action"] == "admin.provisioned_agency"
+        for row in logs
+    )
+    token = api(None, "/auth/login", dict(email=body["email"], password=body["temporary_password"]))
+    staff = {"Authorization": "Bearer " + token["access_token"]}
+    api(staff, endpoint, body, 403)
+    item = api("BRAND", "/products", submission(), 201)
+    pid = item["id"]
+    gate = "/trustgate/" + pid
+    api(staff, "/screens/16?object_id=" + pid)
+    assert pid in str(api(staff, "/trustgate"))
+    assert api(staff, gate)["can_review"]
+    assert (
+        client.get(
+            BASE + gate + "/evidence/" + item["evidence_documents"][0]["id"], headers=staff
+        ).content
+        == b"BUSINESS_ID"
+    )
+    api(
+        staff,
+        gate + "/requests",
+        dict(check_type="PRODUCT_DOCS", message="Please submit more details"),
+    )
+    approve(api, item, staff)
+    event = api(staff, gate)["history"][0]
+    assert event["action"] == "trustgate.VERIFIED_WITH_LIMITATIONS"
+    assert (
+        event["actor_id"] == officer["id"]
+        and event["actor_role"] == "AGENCY"
+        and event["created_at"]
+    )
+    assert "actor_id" not in str(api("BRAND", gate))
+    # Accepted membership of the submitting organization now blocks staff review.
+    invite = api("BRAND", "/settings/team", dict(email=body["email"], access="VIEWER"), 201)
+    assert (
+        client.post(BASE + "/settings/team/" + invite["id"] + "/accept", headers=staff).status_code
+        == 204
+    )
+    assert_conflict(api, staff, item)
+
+
+def assert_conflict(api, reviewer, item):
+    gate = "/trustgate/" + item["id"]
+    dossier = api(reviewer, gate)
+    assert dossier["review_conflict"] and not dossier["can_review"]
+    assert "evidence_documents" not in dossier
+    doc = item["evidence_documents"][0]
+    api(reviewer, gate + "/evidence/" + doc["id"], code=403)
+    api(reviewer, gate + "/checks/BRAND_IDENTITY", review(doc), 403, "PATCH")
+    api(
+        reviewer,
+        gate + "/requests",
+        dict(check_type="PRODUCT_DOCS", message="Need more details"),
+        403,
+    )
+    api(reviewer, gate + "/decision?latest=" + str(uuid4()), verdict(), 403)
+    denied = api(reviewer, gate + "/decision", verdict(), 403)
+    assert (
+        denied["detail"] == "Conflict of interest: cannot verify your own organization's product."
+    )
+    assert api(reviewer, gate)["history"] == dossier["history"]
+
+
+@pytest.mark.integration
+def test_submitter_cannot_authorize_own_product(api):
+    brand = api("BRAND", "/users/me")["id"]
+    item = api("ADMIN", "/products", submission(brand_id=brand), 201)
+    assert_conflict(api, "ADMIN", item)
+    staff = api(
+        "ADMIN",
+        "/admin/provision-agency",
+        dict(
+            email=f"{uuid4().hex}@example.com",
+            full_name="Officer",
+            temporary_password=(password := secrets.token_urlsafe(18) + "Aa7!"),
+        ),
+        201,
+    )
+    token = api(None, "/auth/login", dict(email=staff["email"], password=password))
+    officer = {"Authorization": "Bearer " + token["access_token"]}
+    terms = dict(brand_id=brand, campaign_id=uuid4().hex)
+    link = api(officer, "/agency/engagements", {**terms, "commission_rate_pct": "12.50"}, 201)
+    api("BRAND", "/agency/engagements/" + link["id"], {"status": "ACTIVE"}, method="PATCH")
+    item = api(officer, "/products", submission(**terms), 201)
+    assert_conflict(api, officer, item)
+    approve(api, item)
 
 
 def test_strict_inputs():

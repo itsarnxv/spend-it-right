@@ -40,6 +40,8 @@ async def empty_body(request: Request) -> None:
 
 async def same_origin(request: Request) -> None:
     origin = request.headers.get("origin")
+    if origin and origin in request.state.allowed_origins:
+        return
     if (origin and origin != str(request.base_url).rstrip("/")) or (
         request.headers.get("sec-fetch-site") == "cross-site"
     ):

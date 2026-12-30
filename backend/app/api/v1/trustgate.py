@@ -33,7 +33,7 @@ from backend.app.schemas.trustgate import (
 from backend.app.services import trustgate as service
 from backend.app.services.authentication.accounts import audit
 
-Admin = Annotated[Principal, Depends(require_roles([Role.ADMIN]))]
+Reviewer = Annotated[Principal, Depends(require_roles([Role.ADMIN, Role.AGENCY]))]
 Seller = Annotated[Principal, Depends(require_roles([Role.BRAND, Role.AGENCY]))]
 Limit = Annotated[int, Query(ge=1, le=100)]
 router = APIRouter(tags=["TrustGate"])
@@ -55,12 +55,11 @@ async def passport(product_id: UUID, db: DB):
 
 @router.get("/trustgate", dependencies=[screen(16)])
 async def queue(actor: Current, db: DB, limit: Limit = 50, offset: Annotated[int, Query(ge=0)] = 0):
+    query = select(Product)
+    if not await service.internal_reviewer(db, actor.user):
+        query = query.where(product_scope(actor.user))
     products = await db.scalars(
-        select(Product)
-        .where(product_scope(actor.user))
-        .order_by(Product.created_at.desc(), Product.id)
-        .offset(offset)
-        .limit(limit)
+        query.order_by(Product.created_at.desc(), Product.id).offset(offset).limit(limit)
     )
     return [{"product_id": p.id, "name": p.name, "status": service.current(p)} for p in products]
 
@@ -68,9 +67,11 @@ async def queue(actor: Current, db: DB, limit: Limit = 50, offset: Annotated[int
 @router.get("/trustgate/{product_id}", dependencies=[screen(16)])
 async def dossier(product_id: UUID, actor: Current, db: DB):
     p = await service.product(db, product_id)
-    admin = actor.user.role == Role.ADMIN
-    if not admin:
+    reviewer = await service.internal_reviewer(db, actor.user)
+    if not reviewer:
         await service.partner(db, actor.user, p.brand_id, p.campaign_id, lock=False)
+    conflict = reviewer and await service.review_conflict(db, actor.user, p)
+    can_review = reviewer and not conflict
     events = await db.scalars(
         select(TrustEvent)
         .where(TrustEvent.product_id == p.id)
@@ -81,13 +82,21 @@ async def dossier(product_id: UUID, actor: Current, db: DB):
             "id": e.id,
             "action": e.action,
             "created_at": e.created_at,
-            "details": e.details if admin or e.action.startswith("information.") else {},
-            **({"actor_id": e.actor_id} if admin else {}),
+            "details": {k: v for k, v in e.details.items() if k != "actor_role"}
+            if can_review or e.action.startswith("information.")
+            else {},
+            **(
+                {"actor_id": e.actor_id, "actor_role": e.details.get("actor_role")}
+                if can_review
+                else {}
+            ),
         }
         for e in events
     ]
-    if not admin:
+    if not can_review:
         return {
+            "can_review": False,
+            "review_conflict": conflict,
             **await service.passport(db, p),
             "history": history,
             "document_types": [doc.doc_type for doc in await service.evidence(db, p)],
@@ -101,6 +110,7 @@ async def dossier(product_id: UUID, actor: Current, db: DB):
         )
     )
     return {
+        "can_review": True,
         "product": p,
         "status": service.current(p),
         "history": history,
@@ -131,27 +141,15 @@ async def dossier(product_id: UUID, actor: Current, db: DB):
     }
 
 
-async def review_target(product_id: UUID, db: DB, latest: UUID | None):
-    p = await service.product(db, product_id, lock=True)
-    if latest is not None:
-        version = await db.scalar(
-            select(TrustEvent.id)
-            .where(TrustEvent.product_id == p.id)
-            .order_by(TrustEvent.created_at.desc(), TrustEvent.id)
-            .limit(1)
-        )
-        if version != latest:
-            raise HTTPException(409, "Review changed. Reload the dossier before saving.")
-    return p
-
-
 @router.post("/trustgate/{product_id}/requests")
 async def request_info(
-    product_id: UUID, body: InformationRequest, actor: Admin, db: DB, latest: UUID | None = None
+    product_id: UUID, body: InformationRequest, actor: Reviewer, db: DB, latest: UUID | None = None
 ):
-    p = await review_target(product_id, db, latest)
+    p = await service.product(db, product_id, lock=True)
     check = ReviewCheck(status=CheckStatus.IN_REVIEW, reviewer_notes=body.message)
-    return await service.review(db, actor.user, p, body.check_type, check, request_info=True)
+    return await service.review(
+        db, actor.user, p, body.check_type, check, request_info=True, latest=latest
+    )
 
 
 @router.post("/products/{product_id}/supplements", dependencies=[screen(15)])
@@ -197,7 +195,10 @@ async def supplement(product_id: UUID, body: Supplement, actor: Seller, db: DB, 
 
 
 @router.get("/trustgate/{product_id}/attachments/{attachment_id}")
-async def attachment(product_id: UUID, attachment_id: UUID, actor: Admin, db: DB, request: Request):
+async def attachment(
+    product_id: UUID, attachment_id: UUID, actor: Reviewer, db: DB, request: Request
+):
+    await service.require_reviewer(db, actor.user, await service.product(db, product_id))
     row = await db.scalar(
         select(TrustAttachment)
         .where(TrustAttachment.product_id == product_id, TrustAttachment.id == attachment_id)
@@ -216,7 +217,8 @@ async def attachment(product_id: UUID, attachment_id: UUID, actor: Admin, db: DB
 
 
 @router.get("/trustgate/{product_id}/evidence/{document_id}")
-async def download(product_id: UUID, document_id: UUID, actor: Admin, db: DB, request: Request):
+async def download(product_id: UUID, document_id: UUID, actor: Reviewer, db: DB, request: Request):
+    await service.require_reviewer(db, actor.user, await service.product(db, product_id))
     doc = await db.scalar(
         select(ProductEvidenceDocument)
         .where(
@@ -250,17 +252,17 @@ async def update_check(
     product_id: UUID,
     check_type: CheckType,
     body: ReviewCheck,
-    actor: Admin,
+    actor: Reviewer,
     db: DB,
     latest: UUID | None = None,
 ):
-    p = await review_target(product_id, db, latest)
-    return await service.review(db, actor.user, p, check_type, body)
+    p = await service.product(db, product_id, lock=True)
+    return await service.review(db, actor.user, p, check_type, body, latest=latest)
 
 
 @router.post("/trustgate/{product_id}/decision")
 async def decide(
-    product_id: UUID, body: Decision, actor: Admin, db: DB, latest: UUID | None = None
+    product_id: UUID, body: Decision, actor: Reviewer, db: DB, latest: UUID | None = None
 ):
-    p = await review_target(product_id, db, latest)
-    return await service.decide(db, actor.user, p, body)
+    p = await service.product(db, product_id, lock=True)
+    return await service.decide(db, actor.user, p, body, latest=latest)

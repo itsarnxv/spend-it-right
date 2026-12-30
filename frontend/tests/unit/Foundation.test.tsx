@@ -43,18 +43,26 @@ it("presents the public entry points and carries the selected role into registra
   for (const name of [
     "Join as Brand",
     "Join as Creator",
-    "Join as Agency",
+
     "Explore Platform",
     "Sign In",
     "Get Started",
   ]) {
     expect(screen.getAllByRole("link", { name }).length).toBeGreaterThan(0);
   }
+  expect(screen.queryByRole("link", { name: /Join as Agency/i })).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: "Join as Creator" }));
   expect((screen.getByLabelText("Account type") as HTMLSelectElement).value).toBe("INFLUENCER");
-  expect(screen.queryByRole("option", { name: /admin/i })).toBeNull();
+  expect(screen.queryByRole("option", { name: /admin|agency/i })).toBeNull();
   expect((screen.getByRole("checkbox") as HTMLInputElement).required).toBe(true);
   expect((screen.getByRole("button", { name: /Google/ }) as HTMLButtonElement).disabled).toBe(true);
+});
+it.each(["/register?role=AGENCY", "/login"])("explains internal sign-in at %s", (url) => {
+  visit(url);
+  screen.getByText(
+    /Company verification staff & administrators sign in using internally provisioned credentials/,
+  );
+  expect(screen.queryByRole("option", { name: /agency|admin/i })).toBeNull();
 });
 it("introduces creators without pricing or follower tiers on the landing page", () => {
   const view = visit("/");
@@ -70,9 +78,10 @@ it("introduces creators without pricing or follower tiers on the landing page", 
 it("keeps registration public roles only through the role selection step", () => {
   visit("/onboarding/role");
   expect(screen.queryByText(/admin/i)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: /Agency/ }));
-  expect(screen.getByRole("link", { name: "Continue as Agency" }).getAttribute("href")).toBe(
-    "/register?role=AGENCY",
+  expect(screen.queryByRole("button", { name: /Agency/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Brand/ }));
+  expect(screen.getByRole("link", { name: "Continue as Brand" }).getAttribute("href")).toBe(
+    "/register?role=BRAND",
   );
 });
 it("denies every forbidden URL before rendering a workspace or fetching private data", () => {

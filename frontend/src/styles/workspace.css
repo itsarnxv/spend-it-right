@@ -55,6 +55,13 @@
   max-width: 1020px;
   margin-top: 10vh;
 }
+.portal .form-box .staff-note {
+  border-left: 3px solid var(--navy);
+  padding: 5px 12px;
+  text-align: left;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
 .role-box .role-grid {
   margin: 34px 0;
   text-align: left;

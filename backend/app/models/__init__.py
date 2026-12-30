@@ -147,6 +147,9 @@ class AgencyProfile(Base):
     )
     id: Mapped[UUID] = mapped_column(user_fk(), primary_key=True)
     services: Mapped[list[str]] = mapped_column(ARRAY(sa.String(120)), server_default="{}")
+    provisioned_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    employee_name: Mapped[str | None] = mapped_column(sa.String(160))
+    employee_department: Mapped[str | None] = mapped_column(sa.String(120))
     commission_default: Mapped[Decimal | None] = mapped_column(sa.Numeric(5, 2))
 
 

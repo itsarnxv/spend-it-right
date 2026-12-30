@@ -64,7 +64,7 @@ it("disables unverified products and blocks a forced invalid selection", async (
   });
   const view = mount(<Studio />);
   fireEvent.click(screen.getByRole("button", { name: "Product Verification" }));
-  screen.getByText(/An administrator must verify/);
+  screen.getByText(/An internal reviewer must verify/);
   await screen.findByText(/Creator selection is locked/);
   const bad = (await screen.findByRole("option", { name: /Pending item/ })) as HTMLOptionElement;
   expect(bad.disabled).toBe(true);

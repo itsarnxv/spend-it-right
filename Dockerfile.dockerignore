@@ -1,0 +1,12 @@
+**
+!backend/__init__.py
+!backend/requirements.txt
+!backend/app/**/*.py
+!ml_engine/**/*.py
+!docs/RBAC_MATRIX.md
+!artifacts/trend_scout/DEMO_SEED.json
+!artifacts/influencer_intel/DEMO_SEED.json
+!artifacts/campaign_auditor/DEMO_SEED.json
+!artifacts/planner/DEMO_SEED.json
+**/tests
+**/__pycache__

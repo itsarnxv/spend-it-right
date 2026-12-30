@@ -15,6 +15,7 @@ from backend.app.config import EncryptionSettings
 from backend.app.connectors import PROVIDERS, SocialSettings
 from backend.app.models import Platform, Post, SocialAccount, Source
 from backend.app.services.social import read_tokens
+from tests.backend.accounts import create_officer
 from workers.tasks.social_sync import schedule_social_sync, social_sync
 
 API = "/api/v1"
@@ -24,7 +25,11 @@ CONSENTS = API + "/privacy/consents"
 
 def login(client, role):
     fields = {"email": uuid4().hex + "@example.com", "password": secrets.token_urlsafe(24)}
-    user = client.post(API + "/auth/register", json={**fields, "role": role})
+    user = (
+        create_officer(client, fields)
+        if role == "AGENCY"
+        else client.post(API + "/auth/register", json={**fields, "role": role})
+    )
     assert user.status_code == 201
     result = client.post(API + "/auth/login", json=fields)
     assert result.status_code == 200

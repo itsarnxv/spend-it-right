@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { apiOrigin } from "./origin";
 export type Role = "BRAND" | "INFLUENCER" | "AGENCY" | "ADMIN";
 export type User = { id: string; email: string; role: Role; language: string; timezone: string };
 type Credentials =
@@ -40,10 +41,10 @@ async function send<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   const upload = body instanceof FormData;
-  const res = await fetch("/api/v1" + path, {
+  const res = await fetch(apiOrigin + "/api/v1" + path, {
     method,
     signal,
-    credentials: "same-origin",
+    credentials: apiOrigin ? "include" : "same-origin",
     cache: "no-store",
     headers: {
       ...(body === undefined || upload ? {} : { "Content-Type": "application/json" }),

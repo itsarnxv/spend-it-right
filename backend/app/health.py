@@ -15,6 +15,10 @@ router = APIRouter()
 Check = Literal["ok", "unavailable"]
 
 
+async def liveness() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 class Health(BaseModel):
     status: Literal["healthy", "degraded"]
     postgres: Check

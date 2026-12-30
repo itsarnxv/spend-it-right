@@ -234,6 +234,24 @@
 .ops16 form {
   max-width: 730px;
 }
+.staff16 {
+  gap: 24px;
+  align-items: start;
+}
+.staff16 section {
+  min-width: 0;
+}
+.staff-list16 {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  max-height: 330px;
+  overflow: auto;
+  padding: 0 5px 5px 0;
+}
+.staff-list16 .row16 {
+  justify-content: space-between;
+}
 .ops16 .person16 td {
   width: 50%;
   min-width: 210px;

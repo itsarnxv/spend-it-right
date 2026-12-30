@@ -16,11 +16,10 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import select, text, update
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from backend.app.config import Settings
 from backend.app.core.security import hash_password, verify_password
-from backend.app.database import DEMO_DATABASE
+from backend.app.database import DEMO_DATABASE, database_engine
 from backend.app.models import (
     AgencyProfile,
     BrandProfile,
@@ -49,14 +48,14 @@ from backend.app.models.trustgate import (
     TrustEvent,
     TrustGateCheck,
 )
-from backend.app.schemas.auth import NewAccount
+from backend.app.schemas.auth import DEMO_AGENCY_EMAIL, NewAccount
 from backend.app.services.authentication.accounts import audit, create_user
 from backend.app.services.authentication.sessions import revoke
 
 EMAILS = {
     Role.BRAND: "brand.demo@spenditright.example",
     Role.INFLUENCER: "creator.demo@spenditright.example",
-    Role.AGENCY: "agency.demo@spenditright.example",
+    Role.AGENCY: DEMO_AGENCY_EMAIL,
     Role.ADMIN: "admin.master@spenditright.example",
 }
 NAMES = {
@@ -201,9 +200,13 @@ async def seed(db, password):
             visibility="PUBLIC",
         )
     )
+    staff = await db.get(AgencyProfile, agency)
     await db.merge(
         AgencyProfile(
             id=agency,
+            employee_name=NAMES[Role.AGENCY],
+            employee_department="Product verification",
+            provisioned_at=staff.provisioned_at or datetime.now(UTC),
             services=["Creator partnerships", "Sample logistics", "Campaign management"],
             commission_default=10,
         )
@@ -215,6 +218,7 @@ async def seed(db, password):
         note = "DEMO_SEED scenario only. No real approval, certifications or lab tests."
         product = Product(
             id=PRODUCT,
+            submitted_by_user_id=brand,
             brand_id=brand,
             campaign_id=str(CAMPAIGN),
             name="Gaming Headset · Demo",
@@ -359,7 +363,7 @@ async def seed(db, password):
 
 
 async def run(url, password):
-    engine = create_async_engine(url, hide_parameters=True)
+    engine = database_engine(url)
     try:
         async with scoped_session(engine, Source.DEMO_SEED) as db, db.begin():
             return await seed(db, password)

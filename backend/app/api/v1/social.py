@@ -18,7 +18,7 @@ from backend.app.database import DB
 from backend.app.models import Platform, Role, SocialAccount, User, UserSession
 from backend.app.models.social import SocialSyncRun
 from backend.app.services.authentication.accounts import audit
-from backend.app.services.authentication.sessions import cookie_secure
+from backend.app.services.authentication.sessions import cookie_secure, same_site
 from backend.app.services.social import OWNER, link, read_tokens, summary
 
 router = APIRouter(prefix="/social", tags=["Social connections"])
@@ -103,7 +103,7 @@ async def connect(
             cookie,
             httponly=True,
             secure=cookie_secure(request),
-            samesite="lax",
+            samesite=same_site(request, "lax"),
             path="/api/v1/social",
             max_age=TTL,
         )
@@ -133,7 +133,13 @@ async def callback(
         raise HTTPException(400, "Invalid or expired OAuth state")
     record = json.loads(raw)
     creator = UUID(record["creator"])
-    response.delete_cookie(f"sir_oauth_{p}", path="/api/v1/social")
+    response.delete_cookie(
+        f"sir_oauth_{p}",
+        path="/api/v1/social",
+        secure=cookie_secure(request),
+        httponly=True,
+        samesite=same_site(request, "lax"),
+    )
     response.headers["Referrer-Policy"] = "no-referrer"
     role = Role(record.get("role", "INFLUENCER"))
 

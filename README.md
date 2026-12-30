@@ -3,6 +3,13 @@
 <div align="center">
   <img src="docs/assets/hero-banner.svg" alt="Spend It Right Banner" width="100%" />
   <h1>Spend It Right</h1>
+  <p>
+    <a href="https://spend-it-right-ruddy.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Vercel-FFE14D?style=flat-square&amp;labelColor=151515" alt="Live Demo" /></a>
+    <a href="https://api-production-46d9f638.up.railway.app/docs"><img src="https://img.shields.io/badge/API%20Docs-Railway-8CEEFF?style=flat-square&amp;labelColor=151515" alt="API Docs" /></a>
+  </p>
+
+**Live Global Deployment:** [Spend It Right](https://spend-it-right-ruddy.vercel.app)
+
   <p><em>Autonomous Influencer Marketing Intelligence, Predictive ML, Product Verification &amp; Mathematical Budget Optimization.</em></p>
   <p>
     <img src="https://img.shields.io/badge/Python-3.11%2B-FFE14D?style=flat-square&amp;labelColor=151515" alt="Python 3.11+" />
@@ -24,8 +31,8 @@
   </p>
   <p>
     <img src="https://img.shields.io/badge/25%20screens-4--role%20RBAC-B18CFE?style=flat-square&amp;labelColor=151515" alt="25 screens 4-role RBAC" />
-    <img src="https://img.shields.io/badge/pytest-171%20passed-FF85E4?style=flat-square&amp;labelColor=151515" alt="pytest 171 passed" />
-    <img src="https://img.shields.io/badge/Vitest-78%20passed-FFE14D?style=flat-square&amp;labelColor=151515" alt="Vitest 78 passed" />
+    <img src="https://img.shields.io/badge/pytest-179%20passed-FF85E4?style=flat-square&amp;labelColor=151515" alt="pytest 179 passed" />
+    <img src="https://img.shields.io/badge/Vitest-84%20passed-FFE14D?style=flat-square&amp;labelColor=151515" alt="Vitest 84 passed" />
   </p>
   <p>
     <a href="#overview">Overview</a> •
@@ -250,8 +257,12 @@ The gallery’s smaller campaign is a separate eight-applicant test. At ₹6,00,
 | --- | --- | --- |
 | **Brand** | Submit products, compare creators, approve plans and track results | Own campaigns and consented creator data |
 | **Influencer** | Connect accounts, manage consent, apply, review samples and deliver posts | Personal analytics, assigned work and own attribution |
-| **Agency / Campaign Partner** | Coordinate client campaigns, samples and creator shortlists | Active client relationships and explicit grants |
-| **Admin** | Review evidence, manage operations and validate official datasets | Internal provisioning, no public admin signup |
+| **Agency** | Internal Company Verification & Campaign Officer | Admin-provisioned only. Review independent products and coordinate authorized client campaigns and samples |
+| **Admin** | Review evidence, provision officers, manage operations and validate official datasets | Internal CLI provisioning only |
+
+Public registration accepts only Brand and Creator. After applying Alembic revision `011_internal_verifiers`, open **Admin Operations → Users → Provision Company Verifier / Agency** to create a new employee and see existing staff. Use a unique temporary password and ask the employee to change it in Settings after signing in. Existing public Agency accounts do not gain review privileges.
+
+Screen 16 checks the submitter, brand ownership, accepted brand-team membership and evidence uploads before showing private records or accepting a review. All seven checks and the final decision require an independent reviewer. The server records reviewer identity, role and time in append-only history. For the local demo, `agency.demo@spenditright.local` is a login alias for the existing `agency.demo@spenditright.example` account. No password reset is needed.
 
 <details>
 <summary><strong>All 25 screens, routes and permissions</strong></summary>
@@ -261,8 +272,8 @@ The [RBAC matrix](docs/RBAC_MATRIX.md) is authoritative. The frontend hides deni
 | # | Screen | Route | BRAND | INFLUENCER | AGENCY | ADMIN | Scoping / Notes |
 |---|---|---|---|---|---|---|---|
 | 01 | Landing Page | `/` | Allow | Allow | Allow | Deny | Public entry page |
-| 02 | Registration & Login | `/login`, `/register` | Allow | Allow | Allow | Login Only | Public Admin registration strictly forbidden (403) |
-| 03 | Account Type Selection | `/onboarding/role` | Allow | Allow | Allow | Deny | Brand / Influencer / Agency only |
+| 02 | Registration & Login | `/login`, `/register` | Allow | Allow | Login Only | Login Only | Public signup accepts Brand and Creator only (403 for internal roles) |
+| 03 | Account Type Selection | `/onboarding/role` | Allow | Allow | Deny | Deny | Brand and Creator only |
 | 04 | Profile Setup & Onboarding | `/onboarding/profile` | Allow | Allow | Allow | Allow | Role-specific onboarding form |
 | 05 | Main Overview Dashboard | `/dashboard` | Allow | Allow (Own) | Allow | Allow | Influencer sees personal metrics & opportunities only |
 | 06 | Intelligence Center | `/intelligence` | Allow | Allow | Allow | Allow | Autonomous sync status & data feed |
@@ -275,7 +286,7 @@ The [RBAC matrix](docs/RBAC_MATRIX.md) is authoritative. The frontend hides deni
 | 13 | Creator Data Passport | `/creators/:id/passport` | Allow (Consented) | Allow (Own) | Allow (Consented) | Allow | Private analytics hidden without active creator consent |
 | 14 | Creator Marketplace | `/marketplace` | Deny | Allow | Allow | Allow | Lists TrustGate-verified product campaigns only |
 | 15 | Product Submission | `/products/submit` | Allow | Deny | Allow | Allow | Submit product specs, claims, docs & sample info |
-| 16 | Product Verification Center | `/trustgate/review` | Read-Only (Own) | Deny | Read-Only (Clients) | Full Review | ONLY Admin can approve/reject TrustGate checks |
+| 16 | Product Verification Center | `/trustgate/review` | Read-Only (Own) | Deny | Full Review | Full Review | Provisioned staff only. No review of own submissions or organization |
 | 17 | Product Trust Passport | `/products/:id/trust-passport` | Allow | Allow | Allow | Allow | Itemized checks & limitations (no single composite score) |
 | 18 | Product & Creator Testing | `/product-testing` | Allow | Allow | Allow | Allow | Sample tracking & Creator Truth Reviews (non-paid) |
 | 19 | Campaign Studio | `/campaigns/new` | Allow | Deny | Allow | Allow | Requires TrustGate-verified product |
@@ -293,7 +304,7 @@ The [RBAC matrix](docs/RBAC_MATRIX.md) is authoritative. The frontend hides deni
 - **Identity.** [Authentication](backend/README.md) uses Argon2id, short-lived JWTs, rotating refresh tokens, revocable sessions and optional TOTP. Public registration rejects `ADMIN`. Provision administrators through the internal CLI.
 - **Privacy.** [Social Connect](docs/SOCIAL_CONNECT.md) protects OAuth tokens with AES-256-GCM. Creators can grant and revoke analytics and audience access separately. A revoked grant removes the corresponding private fields from subsequent responses.
 - **Provenance.** `data_source_type` separates `DEMO_SEED`, `BENCHMARK_CSV` and `OAUTH_VERIFIED`. Agent reads require sign-in. Official benchmark access requires an admin. A fresh checkout has no model snapshots. Live matching requires consented applicants and a [trusted model publisher](docs/CAMPAIGNS.md).
-- **Human decisions.** The TrustGate assistant performs rule-based prechecks. Only an admin can record final decisions. Document checks cannot guarantee physical safety. Only the owning brand can approve and activate its campaign.
+- **Human decisions.** The TrustGate assistant performs rule-based prechecks. An independent admin or provisioned verification officer records final decisions. Document checks cannot guarantee physical safety. Only the owning brand can approve and activate its campaign.
 - **Copilot.** When configured, a submitted question sends the conversation context and a server-selected page summary to Groq. Keep private information out of prompts. Model text is advisory and can be inaccurate.
 
 ## Quickstart
@@ -394,8 +405,8 @@ cd ..
 
 | Check | Recorded result |
 | --- | --- |
-| Python · backend, workers and ML | **171 passed**, zero skips |
-| Vitest · 15 files | **78 passed** |
+| Python · backend, workers and ML | **179 passed**, zero skips |
+| Vitest · 15 files | **84 passed** |
 | TypeScript · Vite production build | **Both passed** |
 
 For just the campaign walkthrough, run `python -m pytest -v tests/backend/test_headset.py` with integration enabled. See [project status](PROJECT_STATUS.md) for verification history and the [CI workflow](.github/workflows/bootstrap.yml) for automated checks.

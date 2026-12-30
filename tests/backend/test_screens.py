@@ -101,6 +101,7 @@ def test_workspace_access(client):
 @pytest.mark.integration
 def test_no_anonymous_workspace_routes(client):
     public = {
+        "/health",
         "/api/v1/health",
         "/api/v1/auth/register",
         "/api/v1/auth/login",

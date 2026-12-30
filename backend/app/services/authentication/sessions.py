@@ -23,15 +23,24 @@ def client_ip(request: Request) -> str | None:
 
 def cookie_secure(request: Request) -> bool:
     return (
-        request.state.security.cookie_secure
+        request.state.security.environment == "production"
+        or request.state.security.cookie_secure
         or request.url.scheme == "https"
         or request.url.hostname not in {"localhost", "127.0.0.1", "::1"}
     )
 
 
+def same_site(request: Request, default="strict"):
+    return "none" if request.state.security.environment == "production" else default
+
+
 def clear_cookie(request: Request, response: Response):
     response.delete_cookie(
-        COOKIE, path=COOKIE_PATH, secure=cookie_secure(request), httponly=True, samesite="strict"
+        COOKIE,
+        path=COOKIE_PATH,
+        secure=cookie_secure(request),
+        httponly=True,
+        samesite=same_site(request),
     )
 
 
@@ -54,7 +63,7 @@ def issue_tokens(
         max_age=remaining,
         httponly=True,
         secure=cookie_secure(request),
-        samesite="strict",
+        samesite=same_site(request),
         path=COOKIE_PATH,
     )
     return TokenResponse(

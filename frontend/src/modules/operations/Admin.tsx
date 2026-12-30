@@ -1,7 +1,8 @@
 import { pretty, readableMessage } from "../../services/format";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../../services/session";
+import { api, useAuth } from "../../services/session";
+import { useQueryClient } from "@tanstack/react-query";
 import { Failure, Loading, Panel } from "../../components/ui";
 import { PageFailure } from "../../components/ui/404";
 import { Heading, useResource, SearchBox } from "../../components/ui/Intelligence";
@@ -33,6 +34,104 @@ type Data = {
     created_at: string;
   }[];
 };
+type Officer = Pick<Person, "email" | "active"> & {
+  full_name: string;
+  employee_department?: string;
+  provisioned_at: string;
+};
+
+function Verifiers() {
+  const { user } = useAuth();
+  const cache = useQueryClient();
+  const list = useResource<Officer[]>("/admin/agencies", user?.role === "ADMIN");
+  const { run, notice, busy } = useAction();
+  if (user?.role !== "ADMIN") return null;
+  return (
+    <Panel title="Provision Company Verifier / Agency">
+      <div className="pair16 staff16">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const fields = new FormData(form);
+            void run(async () => {
+              await api("/admin/provision-agency", "POST", {
+                full_name: fields.get("full_name"),
+                email: fields.get("email"),
+                employee_department: fields.get("employee_department") || null,
+                temporary_password: fields.get("temporary_password"),
+              });
+              form.reset();
+              await cache.invalidateQueries({ queryKey: ["intelligence", user.id] });
+            }, "Verifier account created. Share the credentials securely.");
+          }}
+        >
+          <div className="pair16">
+            <label>
+              Full name
+              <input required name="full_name" maxLength={160} pattern=".*\S.*" />
+            </label>
+            <label>
+              Work email
+              <input required name="email" type="email" autoComplete="off" maxLength={254} />
+            </label>
+          </div>
+          <label>
+            Department (optional)
+            <input name="employee_department" maxLength={120} />
+          </label>
+          <label>
+            Temporary password
+            <input
+              required
+              name="temporary_password"
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              maxLength={128}
+              pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^a-zA-Z0-9\s]).{12,128}"
+              aria-describedby="password-rule"
+            />
+          </label>
+          <small id="password-rule">
+            Use 12 to 128 characters with uppercase, lowercase, a number and a symbol. Ask the
+            employee to change it after signing in.
+          </small>
+          <button className="btn primary" disabled={busy}>
+            {busy ? "Creating account…" : "Create verifier account"}
+          </button>
+          {notice}
+        </form>
+        <section>
+          <h3>Provisioned staff</h3>
+          {list.isPending ? (
+            <Loading />
+          ) : list.isError ? (
+            <Failure retry={list.refetch} />
+          ) : (
+            <div className="staff-list16">
+              {!list.data.length && <p>No verifiers provisioned yet.</p>}
+              {list.data.map((person) => (
+                <article key={person.email}>
+                  <div className="row16">
+                    <b>{person.full_name}</b>
+                    <Badge value={person.active ? "ACTIVE" : "SUSPENDED"} />
+                  </div>
+                  <span>{person.email}</span>
+                  <small>
+                    {person.employee_department && person.employee_department + " \u00b7 "}
+                    {stamp(person.provisioned_at)}
+                  </small>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </Panel>
+  );
+}
+
 function Directory({ pending }: { pending: boolean }) {
   const [q, search] = useState(""),
     [offset, page] = useState(0);
@@ -59,7 +158,7 @@ function Directory({ pending }: { pending: boolean }) {
       <p className="sub">
         {pending
           ? "Review identity independently. Cite evidence without entering sensitive document contents. Identity review cannot approve a product."
-          : "Only unused profiles can change account type. Admin roles require the CLI. Suspension revokes sessions and analytics permissions."}
+          : "Only unused Brand and Creator profiles can switch account types. Provision verifiers separately. Suspension revokes sessions and analytics permissions."}
       </p>
       {notice}
       {result.isPending ? (
@@ -132,25 +231,29 @@ function Directory({ pending }: { pending: boolean }) {
                     "Managed by CLI"
                   ) : (
                     <div className="row16">
-                      <select
-                        aria-label={"Role for " + u.email}
-                        value={u.role}
-                        disabled={busy}
-                        onChange={(e) => {
-                          if (
-                            window.confirm(
-                              "Change account type and revoke sessions for " + u.email + "?",
+                      {u.role === "AGENCY" ? (
+                        <span>Agency</span>
+                      ) : (
+                        <select
+                          aria-label={"Role for " + u.email}
+                          value={u.role}
+                          disabled={busy}
+                          onChange={(e) => {
+                            if (
+                              window.confirm(
+                                "Change account type and revoke sessions for " + u.email + "?",
+                              )
                             )
-                          )
-                            patch(u, { role: e.target.value });
-                        }}
-                      >
-                        {["BRAND", "AGENCY", "INFLUENCER"].map((r) => (
-                          <option value={r} key={r}>
-                            {pretty(r)}
-                          </option>
-                        ))}
-                      </select>
+                              patch(u, { role: e.target.value });
+                          }}
+                        >
+                          {["BRAND", "INFLUENCER"].map((r) => (
+                            <option value={r} key={r}>
+                              {pretty(r)}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                       <button
                         disabled={busy}
                         onClick={() => {
@@ -339,6 +442,7 @@ export default function Admin() {
           </Panel>
         </>
       )}
+      {tab === tabs[1] && <Verifiers />}
       {[tabs[1], tabs[2]].includes(tab) && <Directory key={tab} pending={tab === tabs[2]} />}
       {tab === tabs[3] && (
         <>

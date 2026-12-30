@@ -89,6 +89,9 @@ class Product(Identified, Base):
         sa.UniqueConstraint("id", "campaign_id"),
     )
     brand_id: Mapped[UUID] = mapped_column(sa.ForeignKey("brand_profiles.id"))
+    submitted_by_user_id: Mapped[UUID | None] = mapped_column(
+        sa.ForeignKey("users.id", ondelete="SET NULL")
+    )
     campaign_id: Mapped[str]
     name: Mapped[str]
     category: Mapped[str]

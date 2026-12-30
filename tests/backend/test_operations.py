@@ -47,7 +47,12 @@ def test_command_admin(client, monkeypatch, planner_run):
     assert client.patch(target, headers=admin, json={"active": False}).status_code == 204
     assert client.get(path, headers=brand).status_code == 401
     assert client.get(users + "?pending=true", headers=admin).status_code == 200
-    other, _ = actor(client, "AGENCY")
+    assert client.patch(target, headers=admin, json={"role": "AGENCY"}).status_code == 422
+    staff, _ = actor(client, "AGENCY")
+    assert (
+        client.patch(users + "/" + staff, headers=admin, json={"role": "BRAND"}).status_code == 403
+    )
+    other, _ = actor(client, "INFLUENCER")
     assert (
         client.patch(users + "/" + other, headers=admin, json={"role": "BRAND"}).status_code == 204
     )

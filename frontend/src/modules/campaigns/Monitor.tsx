@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Copy, ArrowRight, ExternalLink, Radio } from "lucide-react";
 import { api, useAuth } from "../../services/session";
+import { apiOrigin } from "../../services/origin";
 import { Panel, pretty, Loading, Failure } from "../../components/ui";
 import { useResource, date, Empty } from "../../components/ui/Intelligence";
 import {
@@ -323,7 +324,7 @@ function Live({
                 </small>
                 <CopyValue
                   label="UTM tracking link"
-                  value={new URL(l.utm_path, window.location.origin).href}
+                  value={new URL(l.utm_path, apiOrigin || window.location.origin).href}
                 />
                 <CopyValue label="Promo code" value={l.promo_code} />
               </article>

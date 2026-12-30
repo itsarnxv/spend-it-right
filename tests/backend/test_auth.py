@@ -26,6 +26,7 @@ from backend.app.models import (
 from backend.app.schemas.auth import NewAccount
 from backend.app.services.authentication.accounts import DuplicateEmail
 from backend.scripts.create_admin import provision
+from tests.backend.accounts import create_officer
 
 pytestmark = pytest.mark.integration
 AUTH = "/api/v1/auth"
@@ -38,7 +39,11 @@ def credentials():
 
 def register(client, role="INFLUENCER"):
     data = credentials()
-    result = client.post(AUTH + "/register", json={**data, "role": role})
+    result = (
+        create_officer(client, data)
+        if role == "AGENCY"
+        else client.post(AUTH + "/register", json={**data, "role": role})
+    )
     assert result.status_code == 201
     assert result.json()["role"] == role
     assert "password_hash" not in result.json()
@@ -98,17 +103,37 @@ def test_registration_settings_and_onboarding(client, role, fields):
 
 def test_registration_restrictions_and_redaction(client):
     data = credentials()
-    assert client.post(AUTH + "/register", json={**data, "role": "ADMIN"}).status_code == 403
+    for role in ("ADMIN", "AGENCY", " agency "):
+        denied = client.post(AUTH + "/register", json={**data, "role": role})
+        assert denied.status_code == 403
+        assert (
+            denied.json()["detail"] == "Agency and Admin accounts are internal company roles "
+            "and must be provisioned by an administrator."
+        )
     assert client.post(AUTH + "/login", json=data).status_code == 401
     bad = client.post(AUTH + "/register", json={**data, "role": "BRAND", "is_active": True})
     assert bad.status_code == 422 and data["password"] not in bad.text
     assert client.post(AUTH + "/register", json={**data, "role": "BRAND"}).status_code == 201
     assert (
         client.post(
-            AUTH + "/register", json={**data, "email": data["email"].upper(), "role": "AGENCY"}
+            AUTH + "/register", json={**data, "email": data["email"].upper(), "role": "INFLUENCER"}
         ).status_code
         == 409
     )
+
+
+@pytest.mark.parametrize("role", ["BRAND", "INFLUENCER"])
+def test_internal_roles_cannot_be_injected(client, role):
+    data, _ = register(client, role)
+    headers = login(client, data)
+    for internal in ("AGENCY", "ADMIN"):
+        for path in (ME + "/settings", ME + "/onboarding", "/api/v1/settings"):
+            assert client.patch(path, headers=headers, json={"role": internal}).status_code == 422
+        response = client.post(
+            AUTH + "/google/login", json={"credential": "unused", "role": internal}
+        )
+        assert response.status_code == 422
+    assert client.get(ME, headers=headers).json()["role"] == role
 
 
 def test_influencer_cannot_escalate(client):
