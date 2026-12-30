@@ -296,3 +296,10 @@ saved_models/
 backend/.env.cloud
 .vercel/
 .railway/
+
+# Generated reports and private credentials
+/output/
+Neo4j-*.txt
+*.crt
+*.cer
+*.cert
