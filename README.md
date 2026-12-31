@@ -572,6 +572,6 @@ Run the [test suite](#run-the-tests) before submitting changes. Leave credential
 
 <div align="center">
   <strong>SPEND IT RIGHT.</strong><br />
-  <sub>License · No license file is included. Ask the repository owner for permission before redistribution.</sub>
+  <sub>License · License file is included. Ask the repository owner for permission before redistribution.</sub>
   <p><a href="#top">Back to Top ↑</a></p>
 </div>
