@@ -568,6 +568,11 @@ npm.cmd --prefix frontend run format:check
 
 Run the [test suite](#run-the-tests) before submitting changes. Leave credentials, datasets, model binaries and build output outside Git.
 
+## Team & Contributors
+
+- **Arnav Raut** (`@itsarnxv`) — Architecture, ML Pipeline & Cloud Deployment
+- **Ayush Kale** (`@ayushkale355-debug`) — Collaborator, Documentation & QA Verification
+
 ---
 
 <div align="center">
